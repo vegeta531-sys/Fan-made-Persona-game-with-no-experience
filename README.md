@@ -2,7 +2,13 @@
 
 ![Persona L · The Lamplight Murders](docs/cover.jpg)
 
-A young doctor arrives in London. Three cameras in Whitechapel lose the same eleven seconds. A friend goes missing, and the last train slows down at a station that closed years ago.
+**Persona L · The Lamplight Murders** is a Persona-inspired mystery RPG set in London, told over 18 chapters.
+
+A young doctor arrives in London to start at Imperial. Three cameras in Whitechapel lose the same eleven seconds. A friend goes missing, and the last train slows down at a station that closed years ago.
+
+The first days are about settling into London life. The plot thickens around 30 August on the in-game calendar, so keep going.
+
+> **Disclaimer:** This is my first game and my first vibe-coding project. I made it with ChatGPT Plus and Claude Code on a small budget, so I can't buy many tokens. I'd love any feedback or tips, especially on the technical side, because there's a lot I don't know yet or can't do. Please share them in [Issues](https://github.com/vegeta531-sys/Persona-L/issues).
 
 ## Character designs
 
