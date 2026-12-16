@@ -12,7 +12,7 @@ Then Wren's software finds eleven seconds missing from three cameras in Whitecha
 
 Spend your days on classes, lunches and nights out that build your stats and friendships. Then follow the clues down to a station that closed years ago.
 
-> **Disclaimer:** This is my first game and my first vibe-coding project. I made it with ChatGPT Plus and Claude Code on a small budget, so I can't buy many tokens. I'd love any feedback or tips, especially on the technical side, because there's a lot I don't know yet or can't do. Please share them in [Issues](https://github.com/vegeta531-sys/Persona-L/issues).
+> **Disclaimer:** This is my first game and my first vibe-coding project. I made it with ChatGPT Plus and Claude Code on a small budget, so I can't buy many tokens. I'd love any feedback or tips, especially on the technical side, because there's a lot I don't know yet or can't do. Please share them in [Issues](https://github.com/vegeta531-sys/Fan-made-Persona-game-with-no-experience/issues).
 
 ## Character designs
 
@@ -40,7 +40,7 @@ Spend your days on classes, lunches and nights out that build your stats and fri
 
 ## Play offline
 
-[**Download Persona-L.zip**](https://github.com/vegeta531-sys/Persona-L/releases/latest/download/Persona-L.zip) · [Release notes](https://github.com/vegeta531-sys/Persona-L/releases/latest)
+[**Download Persona-L.zip**](https://github.com/vegeta531-sys/Fan-made-Persona-game-with-no-experience/releases/latest/download/Persona-L.zip) · [Release notes](https://github.com/vegeta531-sys/Fan-made-Persona-game-with-no-experience/releases/latest)
 
 Extract the ZIP, then open **Persona-L.html** in a desktop browser with WebGL, H.264 and AAC support. Click **Sound on** if the opening plays silently.
 
