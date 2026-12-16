@@ -1,8 +1,32 @@
-# Persona L · The Lamplight Murders
+# Fan-made Persona game with no experience
 
-![Persona L](Game/art/cover.jpg)
+![Persona L · The Lamplight Murders](docs/cover.jpg)
 
 A young doctor arrives in London. Three cameras in Whitechapel lose the same eleven seconds. A friend goes missing, and the last train slows down at a station that closed years ago.
+
+## Character designs
+
+<p align="center">
+  <img src="docs/characters/design-1.jpg" width="49%" alt="Character design sheet: coat and second outfit">
+  <img src="docs/characters/design-2.jpg" width="49%" alt="Character design sheet: ward scrubs and second outfit">
+</p>
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/title-screen.jpg" alt="Title screen"><br><sub>Title screen</sub></td>
+    <td width="50%"><img src="docs/screenshots/pause-menu.jpg" alt="Pause menu"><br><sub>Pause menu</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/hammersmith-flat.jpg" alt="Hammersmith, the flat"><br><sub>Hammersmith · The flat</sub></td>
+    <td><img src="docs/screenshots/queens-lawn.jpg" alt="Imperial, Queen's Lawn"><br><sub>Imperial · Queen’s Lawn</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/attendant.jpg" alt="The Attendant"><br><sub>The Attendant</sub></td>
+    <td><img src="docs/screenshots/hand-on-glass.jpg" alt="A hand on the glass"><br><sub>A hand on the glass</sub></td>
+  </tr>
+</table>
 
 ## Play offline
 

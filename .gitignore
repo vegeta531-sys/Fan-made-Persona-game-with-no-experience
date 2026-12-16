@@ -4,6 +4,7 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/docs/
 !/Game/
 /Game/*
 !/Game/Design.md
