@@ -4,9 +4,13 @@
 
 **Persona L · The Lamplight Murders** is a Persona-inspired mystery RPG set in London, told over 18 chapters.
 
-A young doctor arrives in London to start at Imperial. Three cameras in Whitechapel lose the same eleven seconds. A friend goes missing, and the last train slows down at a station that closed years ago.
+After one double shift too many on a Bangkok ward, a young doctor finally says yes to a year at Imperial. On the flight over he dozes off and finds himself in a blue theatre, where he is handed a brass watch and asked to sign a contract. When he wakes, the watch is still in his hand, stopped at 11:17.
 
-The first days are about settling into London life. The plot thickens around 30 August on the in-game calendar, so keep going.
+London starts out ordinary. There's a Hammersmith flat with Alfie, chips on Queen's Lawn with his new coursemate Kit, and late nights at the college radio with Wren. Kit has one odd habit: when he gets home safe, he texts a single full stop.
+
+Then Wren's software finds eleven seconds missing from three cameras in Whitechapel. And there's a legend about the last train: its window shows the face of the next victim. Around 30 August on the in-game calendar, the plot thickens, and that single full stop becomes the most unsettling message in London.
+
+Spend your days on classes, lunches and nights out that build your stats and friendships. Then follow the clues down to a station that closed years ago.
 
 > **Disclaimer:** This is my first game and my first vibe-coding project. I made it with ChatGPT Plus and Claude Code on a small budget, so I can't buy many tokens. I'd love any feedback or tips, especially on the technical side, because there's a lot I don't know yet or can't do. Please share them in [Issues](https://github.com/vegeta531-sys/Persona-L/issues).
 
