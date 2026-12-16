@@ -1,0 +1,22 @@
+# Only the playable project belongs in this repository. Keep production
+# references, raw takes, exports and personal files outside it.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/Game/
+/Game/*
+!/Game/Design.md
+!/Game/Opening.mp4
+!/Game/art/
+!/Game/Cast/
+!/Game/films/
+!/Game/models/
+!/Game/music/
+!/Game/source/
+!/Game/tools/
+.DS_Store
+__pycache__/
+*.py[cod]
+*.local
+.env*

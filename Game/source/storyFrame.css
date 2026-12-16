@@ -1,0 +1,41 @@
+/* The 16:9 stage stays fixed. The two masks close over the live set and
+   continue through dialogue, choices and their reaction shots. */
+#game{overflow:clip}
+#storyFrame{position:absolute;inset:0;overflow:hidden;contain:paint;z-index:2;pointer-events:none;color:#eee2ce}
+.maskHead,.maskFoot{position:absolute;width:100%;transition:transform .36s cubic-bezier(.16,.79,.3,1);left:0}
+.maskHead{top:-.06rem;height:6.75rem;transform:translate3d(0,-103%,0)}
+.maskFoot{bottom:-.06rem;height:6.81rem;transform:translate3d(0,103%,0)}
+.inStory :is(.maskHead,.maskFoot){transform:translate3d(0,0,0)}
+.maskHead>svg,.maskFoot>svg{display:block;width:100%;height:100%}
+.storySlug{display:flex;align-items:center;position:absolute;gap:.81rem;left:2.6rem;bottom:1.24rem;transform:skew(-7deg);text-transform:uppercase}
+.storySlug svg{width:1.4rem;height:2.1rem;filter:drop-shadow(0 0 .65rem #ff813455)}
+.storySlug b{white-space:pre;font:850 1.06rem/1 var(--heavy);letter-spacing:.17rem}
+.storySlug i{width:7.5rem;height:.3rem;background:repeating-linear-gradient(102deg,#735384 0 .13rem,transparent .13rem .41rem);mask-image:linear-gradient(90deg,black,transparent)}
+.inStory #main{isolation:auto}
+.inStory .date{top:1.07rem;left:2.3rem;transform:skew(-8deg);filter:none;gap:.05rem;line-height:1}
+.inStory .date b{font-size:3.1rem;letter-spacing:-.065em;-webkit-text-stroke:0}
+.inStory .date i{font-size:1.02rem;margin-left:.45rem;line-height:1}
+.inStory .date span{background:none;color:#f9e8cf;margin-left:.45rem;padding:0 0 0 1.1rem;border-left:.1rem solid #875a79;clip-path:none;font:800 italic 1.29rem/1.46 var(--heavy)}
+.inStory .place{position:absolute;left:29.5rem;max-width:40rem;white-space:nowrap;top:1.99rem;transform:none;text-transform:uppercase;text-align:left;overflow:hidden;text-overflow:ellipsis;font:750 1.05rem/1.27 var(--heavy);padding:0;letter-spacing:.13rem;color:#bfadc8;background:none;box-shadow:none;clip-path:none}
+.inStory .autoRead,.inStory #pauseBtn{top:1.34rem;background:transparent;box-shadow:none;font-size:1.01rem;z-index:4}
+.inStory #pauseBtn{border:none}
+.inStory .autoRead.reading,.inStory :is(.autoRead,#pauseBtn):hover{color:var(--amber)}
+.inStory .talk .next,.inStory .movie :is(.music,.skip){z-index:4;right:2.1rem;bottom:.9rem;background:#08060c;border:0;font-size:1.1rem;opacity:1}
+.inStory .movie .music{right:auto}
+.inStory .movie button:hover,.inStory .talk:hover .next{color:var(--amber)}
+.inStory .talk .speech{bottom:5.73rem}
+.inStory .onSet .talk .portrait{bottom:1.2rem}
+.inStory .onSet .talk .p-fox{bottom:4.3rem}
+.inStory .onSet .talk .script:before{background:linear-gradient(111deg,#08060e 61%,#211034 98%)}
+.inStory .view-choice .branch{top:auto;bottom:7.1rem}
+.inStory .mobile{top:6.3rem;height:43.4rem}
+.inStory .view-reflect .reflection small{bottom:6.6rem}
+.inStory #timing:not([hidden]){top:5.7rem}
+.inStory .movie video{object-fit:contain}
+.inStory .onPhone .script strong{background:linear-gradient(110deg,#ffb255,#ffde99);padding-left:3.3rem}
+.inStory .onPhone .script strong:before{content:"";position:absolute;left:1.12rem;top:.48rem;width:1.44rem;height:1.53rem;background:repeating-linear-gradient(90deg,#190b23 0 .17rem,transparent .17rem .31rem);clip-path:polygon(0 37%,20% 37%,20% 20%,38% 20%,38% 0,56% 0,56% 30%,75% 30%,75% 16%,91% 16%,91% 70%,77% 70%,77% 93%,60% 93%,60% 100%,41% 100%,41% 72%,24% 72%,24% 82%,0 82%)}
+.callSlip{position:absolute;top:11.1rem;right:3.55rem;transform:rotate(-4deg) skew(-6deg);padding:1rem 2.8rem 1rem 2rem;background:#10091cf5;box-shadow:-.51rem 0 #ff832c,.39rem .47rem #7125be;animation:callIn .46s ease-out both}
+.callSlip span,.callSlip b{display:block}
+.callSlip span{font-weight:900;font-size:1rem;text-transform:uppercase;color:var(--amber);letter-spacing:.12rem}
+.callSlip b{font:italic 800 1.87rem/1.24 var(--heavy);letter-spacing:-.083rem}
+@keyframes callIn{0%{translate:25rem 0}66%{translate:-1rem 0}100%{translate:0 0}}

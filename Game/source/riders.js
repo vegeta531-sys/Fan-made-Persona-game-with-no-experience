@@ -1,0 +1,183 @@
+// London, in passing. Only the fixed ink cels are cached. The clutch on the
+// overhead handle follows the carriage, independently of the courier's sway.
+const drawRiders=(()=>{
+ const cels=new Map()
+ return function drawRiders(g,ride,t,front){
+  if(ride.fog||typeof Path2D==='undefined')return
+  const {sin,cos}=Math,night=ride.light==='night',dawn=ride.light==='dawn',late=ride.light==='sunset'
+  const ink='#130f23',dark='#221930',plum='#392742',lilac=night?'#414874':'#644662'
+  const glaze=night?'#5d638f':dawn?'#986d89':'#aa6370'
+  const edge=night?'#a4b5ff':dawn?'#ffbe88':late?'#ff9757':'#ffd67d'
+  const gold=ride.carnival?'#fe5b74':night?'#74528d':'#e2754d'
+  const mist=night?'#34315a':dawn?'#99627a':'#9f5860'
+  function cel(fill,d,stroke,w=3){
+   let p=cels.get(d)
+   if(!p){p=new Path2D(d);cels.set(d,p)}
+   if(fill){g.fillStyle=fill;g.fill(p)}
+   if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke(p)}
+  }
+  const line=(c,w,d)=>cel(null,d,c,w)
+  function push(x,y,a=0,s=1,sy=s){g.save();g.translate(x,y);g.rotate(a);g.scale(s,sy)}
+  const pop=()=>g.restore()
+  const sway=(i)=>8*sin(t*2.42+i*.33)+2*sin(t*6.16+i*.47)
+  const bob=(i)=>1.9*sin(t*7.1+i)+1.2*sin(t*10)
+  g.save();g.lineJoin='round';g.lineCap='round'
+  if(!front){
+   // Commuter tucked behind a tangle of coat collars, newspaper open.
+   if(!night){
+    push(202+sway(4),229+bob(4),-.012*cos(3*t),.91)
+    cel(mist,'M-65 170L-39 122Q-73 67 -50 33Q-48 5 -11 3L10 -2L9 4Q36 -2 56 21L50 19L68 36L55 33L56 52L51 60L63 78L54 81L55 88L50 90Q54 101 46 107L19 109L19 136L75 170L127 270L142 430L136 745H-184L-163 289Q-152 191 -65 170Z',plum)
+    cel(lilac,'M-50 136L-38 97L-8 98L-1 78L27 61L36 32L59 27Q21 -9 1 4L8 -6Q-12 -1 -18 7Q-69 10 -63 64L-52 106Z')
+    cel(plum,'M-58 122L25 126L48 163L114 241L116 295L38 257L-13 172L-31 169L-48 243L-87 343L-32 311L-121 492L-111 693H-158L-169 334L-150 224L-79 162Z')
+    cel(glaze,'M40 307L127 378L163 287L117 247L70 229Z',dark)
+    line(edge,3,'M28 7L58 22M52 55L62 77M24 123L33 141M68 231L118 249L160 288')
+    line(plum,4,'M78 253L104 265M73 266L101 280M0 58L56 55L53 70L34 69L26 59')
+    pop()
+   }
+   // A cycle courier, viewed from behind. The sleeve is pinned at the wrist.
+   push(260+5*sin(4*t),118,.016*sin(t*2.7))
+   cel(dark,'M-19 19L13 17L25 98L39 151L89 223L59 290L-8 185L-29 117Z',ink,4)
+   cel(lilac,'M1 20L16 28L21 74L17 91L33 151L69 196L37 181L51 209L3 171L3 127L-8 123L7 111L1 105L10 85Z')
+   line(edge,3,'M17 26L24 83L26 112L39 150L54 165')
+   cel(lilac,'M-14 31L-19 11L-24 4L-23 -10Q-19 -16 -14 -11Q-12 -17 -5 -13Q2 -17 6 -10Q12 -13 15 -8L14 3L9 8L10 28Z',ink)
+   line(dark,2,'M-14 -10L-13 1M-5 -12V1M6 -10L4 1M-21 3L-15 4L-10 2L-4 4L2 2L7 3')
+   line(edge,2,'M-19 -12L-14 -10M-11 -13L-7 -13M-3 -13L3 -12M14 -7L13 1')
+   cel(plum,'M-22 28L15 19L15 38L-23 45Z',ink)
+   pop()
+   push(391+sway(1.6),183+bob(2),-.011*sin(2.8*t))
+   cel(lilac,'M-58 127L-5 97L34 98L36 130Q107 142 115 194L121 278L152 406L136 457L111 463L100 420L113 553L126 601L113 748L-121 748L-122 586L-135 462L-131 258L-172 207L-164 186L-106 129Z',ink,5)
+   cel(dark,'M69 152L94 270L72 338L95 461L89 535L105 549L0 614L-1 751L-134 751L-117 555L-148 463L-152 281L-181 200L-151 167L-119 174L-106 155Z')
+   cel(plum,'M113 209L108 285L95 325L114 307L111 317L124 306L108 340L119 391L138 411L130 440L105 403L85 354L80 239L92 198Z')
+   line(ink,3,'M85 178Q59 226 82 267L86 288M128 307L103 333M89 380L113 414M71 504L98 492')
+   cel(glaze,'M77 178Q108 188 109 246L99 228L96 269L80 244L83 218L88 216L86 190Z')
+   line(edge,4,'M51 140Q103 151 113 196L121 269M124 300L148 389')
+   // Long turned peak with a copper reflector, shaved nape.
+   push(0,110,.035+.032*sin(t*2.5+1))
+   cel(glaze,'M-41 -18L-33 18L27 42L33 5Q50 10 57 1L59 -16L69 -22L57 -42L56 -75L34 -93L-29 -87L-53 -42Z',ink)
+   cel(dark,'M35 -76L16 -56L14 -25Q-1 -42 -5 -30L-4 -17L7 -10L10 14L-30 19L-42 -2L-56 0L-51 -11L-61 -9L-58 -18L-67 -29L-57 -30L-61 -54L-42 -71Z')
+   cel(plum,'M-60 -42Q-79 -111 -15 -121Q44 -131 63 -82Q91 -76 113 -61L63 -64L50 -70L7 -63Z',ink,4)
+   cel(lilac,'M-44 -62Q-43 -105 -3 -117Q34 -113 51 -82L33 -86L42 -81L17 -78L21 -74Z')
+   cel(gold,'M-52 -72L-31 -78L-30 -70L-51 -65Z')
+   line(edge,3,'M-2 -120Q42 -122 63 -82L83 -77L109 -62M57 -60L57 -45M59 -36L68 -22M59 -14L56 0')
+   line(plum,3,'M43 -46L56 -46M47 -39L56 -41M50 -11L60 -12M25 -2L29 14')
+   pop()
+   cel(plum,'M-103 132L-71 106L13 112L46 126L66 169L45 226L-19 210L-60 232L-144 194L-131 161Z',ink,4)
+   cel(lilac,'M-90 137L-10 129L40 131L-7 133L-61 167L-115 161ZM35 147L60 168L38 202L12 197L51 172Z')
+   line(gold,4,'M-80 113L5 117L43 130L61 161')
+   // Roll-top backpack with a retroreflective chevron.
+   push(-61,194,.054+.024*cos(3*t))
+   line(ink,13,'M-45 31Q-54 -29 5 -9L15 22M65 59Q119 -39 138 30L151 141')
+   cel(plum,'M-114 54L-98 14L66 4L92 26L99 169L109 280L95 334L-97 349L-127 310L-121 198Z',ink,5)
+   cel(dark,'M67 56L86 41L100 184L109 284L92 333L-88 350L-124 309L-117 189L-104 294L-77 308L71 290L63 228Z')
+   cel(lilac,'M-123 32L-109 23L-118 4L65 -5L82 1L71 12L84 25L75 57L-109 65Z',ink,4)
+   line(ink,4,'M-111 25L55 14L73 16M-79 67V306M48 61L53 290M-80 180L48 173')
+   cel(gold,'M-70 97L-18 117L32 89L33 104L-17 133L-71 113Z')
+   line(glaze,2,'M-65 220L31 214M89 155L101 274M-72 120L-19 141L31 112')
+   cel(dark,'M-95 22L-75 20L-66 82L-84 84ZM27 15L45 13L53 76L35 77Z',ink)
+   line(edge,3,'M61 -3L83 1L71 12M-39 106L-18 114L9 102')
+   pop();pop()
+   // A commuter in a belted trench. Her nod follows the tilt of the paperback.
+   const pageAngle=.058*sin(2.1*t-.4)
+   push(1426+sway(2.4),263+bob(5),.007*sin(3.6*t))
+   cel(lilac,'M-25 109L31 91L46 115Q99 118 118 191L125 312L108 422L158 731L-86 741L-91 541L-76 307L-97 261L-84 211L-80 174Z',dark,4)
+   cel(mist,'M-51 140L-78 207L-92 252L-76 297L-75 264L-35 216L-63 207L-44 178L-61 190L-33 153Z')
+   cel(plum,'M52 123L13 250L93 290L-42 339L-63 454L-36 426L-70 621L-21 495L-36 722L162 731L94 374L122 305L108 181Z')
+   cel(dark,'M-75 367L104 335L106 364L-80 384ZM-50 630L-42 674L-18 579L-26 693L-60 688Z')
+   line(edge,4,'M-81 189L-94 262L-88 275M-79 382L-92 521')
+   line(glaze,3,'M-55 402L-22 401M-44 380L-71 536M97 367L126 518')
+   push(-4,105,.015+pageAngle)
+   cel(glaze,'M27 0L31 21L-14 67L-30 57L-24 15L-49 20L-56 16L-62 3L-69 0L-64 -10L-72 -42L-61 -77L-11 -91L47 -62Z',dark)
+   cel(dark,'M-53 -67Q-37 -37 -6 -25L-25 -36Q1 -28 -3 1L4 -12L4 8L10 1L19 30L40 11Q71 -14 65 -66Q51 -119 -13 -112Q-73 -111 -79 -75L-74 -82L-82 -49L-70 -61L-62 -34Z',ink)
+   cel(plum,'M-61 -81Q-15 -52 39 -62L15 -68L58 -69L20 -95L23 -88L-4 -104L4 -90Q-18 -99 -53 -94Z')
+   cel(dark,'M18 -96Q34 -133 75 -109Q97 -101 93 -89Q110 -56 76 -36L80 -41L59 -38L48 -64Z',ink)
+   cel(lilac,'M22 -88L42 -104L51 -106L37 -92L60 -105L75 -100L50 -92L68 -94L49 -83L64 -83L62 -74Z')
+   line(gold,5,'M14 -105Q44 -87 55 -57')
+   line(edge,3,'M-71 -79Q-56 -112 -13 -111M30 -109L41 -113M-63 -30L-61 -12L-68 -1M-54 10L-49 18L-30 15')
+   line(plum,3,'M-63 -27L-48 -31M-66 -20L-56 -17L-44 -25M-59 6L-54 4')
+   line(dark,2.5,'M-79 -27L-72 -9Q-50 -5 -47 -25L-77 -24M-48 -24L-7 -42')
+   line(edge,2,'M-71 -22L-63 -22M-7 -24Q7 -25 3 -11L-3 -3')
+   cel(edge,'M-8 -7L-4 0L-10 2Z')
+   if(ride.carnival){
+    push(47,-80,.08*sin(4*t))
+    cel('#bd356a','M0 8Q-88 -33 -105 -159Q-71 -154 -39 -82L-56 -87L-30 -71L-19 -44L-39 -51Z',dark)
+    cel('#fe9c44','M5 0Q-40 -76 16 -173L26 -128L11 -102L29 -116L26 -95L15 -82L23 -84L17 -40L26 -53Z',dark)
+    line('#ffdfa7',3,'M2 9L-46 -60L-93 -141M5 0Q4 -68 13 -139')
+    pop()
+   }
+   pop()
+   cel(plum,'M-83 162L-61 130L-32 114L-17 152L23 96L48 113L53 136L22 136L29 166L-50 232L-30 162L-68 183L-55 163Z',dark)
+   line(glaze,4,'M-48 133L-23 164M46 131L24 134L28 164L-33 214')
+   cel(gold,'M-54 133L-36 119L-21 146L31 97L22 121L-10 155L-37 191L-20 156Z')
+   push(-88,230,pageAngle)
+   cel(glaze,'M-41 -14L-20 -24L-19 5L-42 23L-56 53L-83 34L-64 5Z',dark)
+   cel(plum,'M-78 17L-44 32L58 22L71 82L-30 98L-75 73L-87 49Z',ink)
+   line(glaze,3,'M-77 32L-51 45M-80 36L-58 47')
+   line(edge,2,'M-78 20L-85 48L-75 66')
+   cel(night?'#564474':'#753652','M-63 6L-79 -87L-39 -68L15 -76L25 -12L-23 20Z',ink)
+   cel(night?'#b29bae':'#edb179','M-76 -87L-65 -90L-42 -73L3 -81L12 -75L-38 -66Z')
+   cel(dark,'M-69 -64L-52 -52L-43 -3L-61 -12Z')
+   line(gold,3,'M-39 -66L-24 18M-31 -52L3 -58')
+   line(edge,2,'M-74 -79L-63 3M-66 -58L-55 -49M-25 -42L-5 -46M-24 -37L-12 -40')
+   cel(glaze,'M-12 33Q-50 25 -53 -4L-60 -22L-52 -26L-42 -15L-45 -34L-38 -35L-27 -15L-23 -20L-9 -9L-6 8L16 22Z',dark)
+   line(edge,2,'M-59 -22L-54 -25L-42 -15M-43 -33L-38 -35L-29 -20')
+   pop()
+   cel(lilac,'M59 159Q22 151 7 202L-12 290L-66 246L-76 236L-110 269L-79 307L-72 306L-3 352Q49 359 52 315L84 213Q90 179 59 159Z',ink,4)
+   cel(plum,'M56 171L40 240L11 293L26 288L19 312L-10 305L-49 282L-72 305L-11 345L24 349L59 289L85 208Z')
+   line(dark,3,'M-10 282L-13 313M-84 293L-55 261M25 304L42 291M41 318L30 326')
+   line(glaze,3,'M50 159Q14 166 7 206M-64 252L-22 286')
+   line(edge,3,'M-79 241L-106 268L-76 302L-43 321')
+   pop()
+  }else{
+   // A record-shop regular lost in the bassline. A coil of cable and lashes
+   // catch the window light, the rest sits nearly in silhouette.
+   push(102+sway(.8)*1.44,121+bob(1),.021*sin(2.42*t+.2),1.24)
+   cel(ink,'M-117 123L-70 104L-26 90L36 105L55 151Q109 203 85 281L71 314L89 400L109 466L120 477L116 505L130 533L104 562L107 698L-170 685L-170 171Z',dark)
+   cel(dark,'M17 160L87 218L80 266L64 309L70 266L52 226L-3 213L-48 256L-41 217ZM56 361L88 420L87 438L60 401L100 466L73 447L112 482L55 465L-14 376L38 416Z')
+   push(0,116,.07+.035*sin(3.7*t))
+   cel(plum,'M23 48L-41 7L-51 -63L16 -94L64 -62L66 -27L59 -18L74 1L66 6L68 12L64 15L64 22L60 23L57 35L34 33Z',ink,4)
+   cel(dark,'M25 -60L60 -65L66 -31L42 -30L32 -13L21 -10L36 -2L31 21L54 35L24 42L-11 6L-5 -31Z')
+   cel(ink,'M-69 16Q-94 19 -94 -19Q-109 -18 -101 -52Q-116 -74 -91 -97Q-85 -129 -55 -126Q-46 -155 -13 -140Q21 -160 39 -136Q84 -139 83 -105Q105 -86 75 -73Q80 -46 60 -51Q50 -25 37 -49L32 -38L24 -44L21 -17L14 -27L10 -14L1 28L-19 12L-50 25Z',ink,5)
+   cel(dark,'M-56 -118Q-29 -135 -14 -118Q-9 -142 23 -130L7 -113Q34 -124 42 -106Q55 -111 54 -91L64 -86Q45 -82 45 -71L39 -93Q36 -76 24 -83Q19 -108 -6 -100L1 -106L-16 -104L-1 -114L-43 -105Z')
+   line(glaze,2,'M-20 -139Q21 -154 37 -133M44 -126Q71 -131 80 -109M77 -98Q103 -85 79 -77')
+   line(edge,2.7,'M83 -76L82 -70M76 -62Q73 -49 63 -53M65 -37L64 -26M63 -14L73 1L66 4M65 12L60 12M61 24L57 34L47 34')
+   line(ink,3,'M61 -29L39 -26M70 -22L55 -15L46 -18M65 11L54 12')
+   line(plum,13,'M-30 -137Q10 -125 7 -41')
+   line(lilac,3,'M-27 -143Q12 -132 13 -56')
+   cel(dark,'M-15 -57Q37 -66 34 -21Q33 19 -2 14Q-45 14 -41 -28Q-41 -55 -15 -57Z',ink,5)
+   cel(plum,'M-10 -46Q19 -49 18 -20Q13 9 -8 4Q-30 3 -29 -23Q-28 -42 -10 -46Z',ink)
+   line(gold,3,'M6 -51Q32 -39 20 -9M-20 -31Q-10 -46 5 -31')
+   line(glaze,2,'M-12 -12L-3 -25L0 -16L6 -25')
+   pop()
+   cel(dark,'M-125 119Q-79 84 -35 119L34 148L48 137L59 163L82 196L10 181L-29 192L-84 174Z',ink,5)
+   line(plum,6,'M-93 111L30 152L59 177L-17 166M9 221Q68 221 62 327L46 366L62 352')
+   line(gold,3,'M51 144L62 168L74 186M80 219L85 260L75 279M87 407L111 461')
+   line(lilac,2,'M30 187Q97 299 46 378L99 475')
+   line(dark,17,'M-54 178Q19 177 -3 300L-53 457')
+   line(plum,3,'M-30 180Q23 186 7 288L4 305')
+   pop()
+
+   // Peacoat and a scuffed leather satchel right at the lens.
+   push(1582+sway(3.4)*1.8,27+bob(3),.015*sin(t*2.3+1.3),1.48)
+   cel(ink,'M-36 138L27 109L89 135L142 182L160 645H-100L-85 488L-89 438L-112 390L-92 365L-99 246L-112 212L-111 183Z',ink,4)
+   push(-9,120,-.035+.019*cos(t*3.8))
+   cel(dark,'M-22 62L-44 26L-63 23L-72 12L-69 8L-76 4L-74 -4L-87 -8L-76 -24L-78 -58L-53 -100L44 -73L41 28Z',ink)
+   cel(ink,'M-70 -39L-80 -62L-97 -51L-89 -72L-102 -70Q-97 -97 -57 -112L-66 -120L-49 -117L-19 -142L-26 -132Q26 -151 60 -108L57 -120L88 -82L75 -84L94 -21L84 -23L87 2L70 -6L65 17L57 9L30 35L-21 13L-36 -16L-48 -18L-57 -57Z')
+   cel(dark,'M-78 -90L-36 -118L-38 -106L-2 -126L-8 -115L11 -117L-34 -92L-46 -95L-75 -75L-63 -90Z')
+   line(lilac,2,'M-88 -90L-61 -106M-69 -68L-85 -57M-58 -85L-77 -76M-23 -135L-44 -119')
+   line(gold,2.6,'M-76 -49L-74 -26L-85 -9L-76 -6M-76 5L-70 7M-70 14L-65 21')
+   line(ink,4,'M-79 -41L-65 -38M-77 -31L-69 -32M-69 9L-63 9')
+   pop()
+   cel(dark,'M-121 187L-31 134L58 93L83 136L42 142L-25 163L-103 214Z',ink,4)
+   cel(plum,'M-113 185L-36 138L8 120L-24 151Z')
+   cel(dark,'M-86 202L-112 277L-115 357L-127 401L-122 444L-106 461L-103 489L-111 645H-21L-11 511L26 414L19 370L41 279Q65 161 -26 165Z',ink,5)
+   cel(ink,'M-61 204L-93 304L-91 289L-90 367L-115 396L-72 377L-111 421L-76 448L-87 481L-74 511L-93 626H-11L20 422L13 355L38 247L22 183Z')
+   line(plum,4,'M-119 374L-102 349L-108 369M-100 419L-66 400L-92 434M-91 248Q-68 164 -26 174')
+   line(glaze,3,'M-109 199L-90 222L-111 276L-114 338M-125 402L-120 435')
+   line(dark,21,'M-33 176Q-7 151 29 179L89 400')
+   line(plum,4,'M-28 169Q-2 155 23 175L64 316')
+   line(gold,2,'M-7 161L6 165')
+   pop()
+  }
+  g.restore()
+ }
+})()

@@ -1,0 +1,68 @@
+/* The hands of the clock and the flick of a railway ticket. */
+#carriage.dayPassage{display:block;box-shadow:none;background:#0e0b1d;animation:campusCut .22s ease-out both}
+#carriage.dayPassage canvas{display:block}
+@keyframes campusCut{from{clip-path:polygon(-26% 0,0 0,-26% 100%,-26% 100%)}to{clip-path:polygon(0 0,126% 0,100% 100%,0 100%)}}
+#toast.show{z-index:52}
+.reel .skipDay{font-size:1.15rem;padding:.67rem 1rem}
+.reel .skipClass{color:#fff6e9;background:#5124ac;border-color:#c7bbff;margin-left:1rem}
+.reel .skipClass:hover{background:#ffdf97;color:#1b0e2e}
+.doorStill,.commute .overheardStage,.bedroomArt,.bedroom{position:absolute;inset:0;width:100%;height:100%;display:block}
+.doorStill{background:#11122f}
+.fieldMap button.gatePin,.theatre .fieldMap button.gatePin{background:#2162ed;border:.15rem solid #bffaff;box-shadow:0 0 .55rem #38a7ff,0 0 .14rem .08rem #8df1ff;z-index:1}
+#game .marker.gateMark i{color:#f2ffff;background:linear-gradient(#305bff,#0e1784);border-color:#aeffff;clip-path:none;transform:rotate(45deg);width:2.07rem;height:2.07rem;box-shadow:0 0 .58rem .15rem #2e90ff;border-radius:.27rem}
+#game .marker.gateMark{filter:drop-shadow(0 .2rem .5rem #336fff);z-index:3}
+#game .marker.gateMark span{display:block;background:#021570e3;border-bottom:.08rem solid #74ecff;color:#e0fbff;margin-top:.5rem;letter-spacing:.02em}
+#game .marker.gateMark:hover span,#game .marker.gateMark.nearby span{color:#080d64;background:#bbfaff;text-shadow:none}
+.world.commute .shading{background:linear-gradient(0deg,#090417b5,transparent 43%),radial-gradient(ellipse at 50% 34%,transparent 43%,#12062050)}
+.earshot{position:absolute;inset:0;pointer-events:none}
+.earshot button{pointer-events:auto}
+.earPrompt{position:absolute;bottom:6rem;left:32rem;transform:skew(-8deg) rotate(-3deg);color:var(--paper);animation:floatUp .32s both}
+.earPrompt small,.leadSlip small,.lectureQ small{display:block;color:#ffbf61;background:var(--ink);width:max-content;padding:.48rem 1.65rem .48rem .9rem;letter-spacing:.11em;text-transform:uppercase;font:900 italic 1.12rem var(--heavy)}
+.earPrompt button{background:#ff9c37;color:#1b0c33;padding:.74rem 1.42rem .85rem;font:900 italic 2.67rem/1 var(--heavy);letter-spacing:-.045em;box-shadow:.42rem .43rem #1b0c33}
+.earPrompt button b{color:#fff6e1;text-shadow:.12rem .1rem var(--ink);padding-right:.35rem}
+.earPrompt button.carryOn{color:#ffe9d7;background:#241434;margin-left:.64rem;font-size:1.49rem;padding-top:1.48rem}
+.earPrompt button:hover,.leadSlip:hover,.bedFoot button:hover,.mapLead:hover{color:var(--ink);background:#fff4de}
+.earPrompt kbd,.bedFoot kbd,.mapLead kbd{font:900 1.1rem var(--heavy);padding:.18rem .47rem;border:.1rem solid currentColor;margin-left:.5rem;vertical-align:middle}
+.campusSpeech{position:absolute;left:11.8rem;bottom:4.5rem;width:65rem;min-height:9.67rem;transform:rotate(-2deg) skew(-8deg);--tint:#ffad41;filter:drop-shadow(.65rem .63rem #130820b5);text-align:left;animation:floatUp .18s ease-out}
+.campusSpeech.student1{left:23.25rem;--tint:#59e4db;transform:rotate(1.2deg) skew(-6deg)}
+.campusSpeech:before,.campusSpeech:after{content:'';position:absolute;inset:0;background:var(--tint);z-index:-2;clip-path:polygon(1% 0,100% 8%,97% 91%,4% 100%,0 64%)}
+.campusSpeech:after{background:linear-gradient(108deg,#23102d,#0d081d);inset:.46rem .52rem .24rem .9rem;z-index:-1}
+.campusSpeech span{position:absolute;left:2.1rem;top:-1.8rem;background:var(--tint);padding:.4rem 2.2rem .4rem 1rem;color:#19092b;font:900 italic 1.69rem/1.11 var(--heavy);transform:skew(-6deg) rotate(-2deg)}
+.campusSpeech.student1 span{left:auto;right:4.2rem}
+.campusSpeech p{color:var(--paper);padding:2.31rem 4.56rem 1.56rem 4.27rem;transform:skew(7deg);font:600 1.91rem/1.22 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.02em}
+.campusSpeech i{position:absolute;right:3.05rem;bottom:1.56rem;color:var(--tint);animation:flash 1.1s infinite}
+.leadSlip,.mapLead{position:absolute;bottom:5rem;right:8rem;background:var(--paper);color:var(--ink);box-shadow:.45rem .45rem #ff8029,.86rem .83rem #221132;transform:rotate(-3deg) skew(-7deg);padding:1rem 3.3rem 1.25rem 1.45rem;text-align:left;animation:floatUp .3s both}
+.leadSlip small{margin:-2.35rem 0 .61rem -2.1rem}
+.leadSlip strong{display:block;font:900 italic 2.6rem/1.13 var(--heavy);letter-spacing:-.06em}
+.leadSlip span{font:italic 1.67rem/1.52 var(--serif)}
+.leadSlip i{margin-left:3.37rem;font-weight:bold}
+.mapLead{top:auto;bottom:8.5rem;right:3.2rem;padding:.48rem 1.55rem .72rem 1.19rem;box-shadow:.3rem .3rem #f59d3b;background:#200c39;color:var(--paper)}
+.mapLead small{display:block;color:var(--amber);text-transform:uppercase;letter-spacing:.08em;font:900 italic .96rem var(--heavy);margin-bottom:.32rem}
+.mapLead kbd{font-size:.96rem;margin-left:0;margin-right:.33rem;padding:.08rem .34rem}
+.mapLead b{font:900 italic 1.56rem/1 var(--heavy);letter-spacing:-.04em}
+.mapLead:hover small{color:#993706}
+.lectureQ{position:absolute;right:4.3rem;bottom:4rem;width:47rem;transform:rotate(-2deg);filter:drop-shadow(.57rem .55rem #0d041e94);animation:floatUp .29s ease-out}
+.lectureQ:before{content:'';position:absolute;inset:1rem -2rem -1rem -2.7rem;background:#180c2bec;z-index:-1;clip-path:polygon(7% 0,100% 4%,94% 96%,0 100%,3% 53%)}
+.lectureQ small{color:var(--ink);background:#ffac44;transform:skew(-9deg);margin-left:.66rem}
+.lectureQ h2{font:900 italic 2.49rem/1.08 var(--heavy);letter-spacing:-.044em;padding:.96rem 1.1rem 1.35rem}
+.quizList button{display:flex;align-items:center;gap:1rem;min-height:4rem;text-align:left;width:94%;background:#4c25a3;transform:skew(-10deg);margin-bottom:.52rem;padding:.6rem 1.9rem .6rem 1rem;font:800 italic 1.68rem/1.14 var(--heavy);letter-spacing:-.03em}
+.quizList button i{font-size:1.2rem;color:var(--amber)}
+.quizList button.hot{background:var(--paper);color:var(--ink);box-shadow:.3rem .3rem var(--orange);transform:translateX(-1.8rem) skew(-10deg)}
+.quizList button.hot i{color:#ab3a04}
+.lectureQ p{font-weight:700;color:#ffd99f;margin:.87rem 0 .7rem}
+.graded{position:absolute;left:2.8rem;top:12.4rem;padding:.6rem 1.3rem;background:#221244;border-left:.3rem solid var(--amber);font:900 italic 1.35rem var(--heavy);transform:rotate(-4deg) skew(-8deg);animation:floatUp .37s}
+.graded.correct{background:var(--amber);color:var(--ink);box-shadow:.3rem .28rem #531568}
+.bedroom{background:#120e24}
+.bedFoot{position:absolute;inset:auto 0 0;padding:4rem 26rem 2.7rem 5.1rem;background:linear-gradient(0deg,#080411f7,#100821cb 52%,transparent)}
+.bedFoot p{font:italic 2.12rem/1.23 var(--serif);color:#fff1d6;text-shadow:0 .08rem .2rem #070421;animation:floatUp .54s}
+.bedFoot small{display:block;margin-top:1.22rem;font:900 italic 1.14rem var(--heavy);text-transform:uppercase;letter-spacing:.11em;color:var(--amber)}
+.bedFoot button{position:absolute;right:5.4rem;bottom:4.45rem;transform:rotate(-5deg) skew(-11deg);font:900 italic 2.6rem/1 var(--heavy);letter-spacing:-.04em;padding:1rem 2rem;color:#21132b;background:#ff9e3e;box-shadow:.43rem .4rem #6c25bd}
+.freeze :is(.earshot,.lectureQ,.bedFoot,.graded){visibility:hidden}
+
+.world.arrival .gateMark span,.world.clock .gateMark span{font-size:1.12rem}
+.world.arrival .gateMark,.world.clock .gateMark{transition:filter .12s}
+.world.arrival .objective,.world.clock .objective{max-width:38rem}
+.world.arrival #hint,.world.clock #hint{white-space:nowrap}
+.walkHere small{display:block;margin-top:.27rem;color:#a9dfff;font:700 1.06rem/1 Arial;letter-spacing:0}
+.bedroom{animation:roomDissolve .61s both}
+@keyframes roomDissolve{from{filter:brightness(.11)}to{filter:brightness(1)}}
