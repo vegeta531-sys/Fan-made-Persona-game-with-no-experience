@@ -20,7 +20,7 @@ Open **Persona-L.html** in a desktop browser with WebGL, AAC and H.264 playback.
 | London map and diary | Chapter select → Free time · 23 Aug (F) | Go for a walk, visit a friend and check your diary before and after the visit. |
 | Lunch on Queen’s Lawn | 07 · Table for three | Play Friday’s lunch or press L on the highlighted chapter to go straight to Saturday. The clips Wren records depend on your reply. |
 | Meet Mina | 08 · Mind the train | Find the steel pans at Carnival on Sunday 30 August. An afternoon fitting is available in Notting Hill. |
-| An empty chair | 09 · Off air | Check the library on Monday 31 August. Press L on this chapter in Chapter select to start at the table just before the call. |
+| An empty chair | 09 · Off air | Start at the flat on Monday 31 August. The voiced scene begins when the record skips at 08:04. It resumes at the nine o’clock broadcast and adds the missing-person clue. Press L on this chapter to jump ahead to the lunch table. |
 | Evening music | 07 · Table for three | Go out with Kit. The song continues under the bus as it crosses London. |
 | Daily life | 05 · Induction | Find Kit, go into the lecture theatre, sit together and answer Professor Vale. |
 | Walk to class | Chapter select → Class · 27 Aug (C) | Listen to the students, answer Vale’s question, then press G to find Kit on the map. The morning stays free. |
@@ -71,7 +71,7 @@ These are approximate times in the uploaded clips. I sampled the hour at interva
 | 20:15–21:38 | School and shopping street conversations precede a short diagonal change to evening. | Walk around South Kensington and choose an activity. A moving calendar card separates dates. |
 | 24:25–25:48 | Lockers lead to a seated classroom question and then a high town view. | Kit’s spare coffee leads to two seats. Vale’s clinic puzzle gets three answers. He remembers which one you offered. |
 | 35:21, 45:27, 50:30, 55:33 | A disturbing observation, an ordinary morning, free movement and an uncanny bedroom alternate over several days. | Let the player share two lunches with Kit and Wren, then return to the table on Monday with a seat empty. Dani’s full stop from Carnival returns after her death. |
-| Persona 4 Revival title clip · 00:01–00:10 | The cast occupies different depths around a warm screen. The camera shifts across the room as focus changes. | Six people and Treacle share the screening room. Each menu option has a camera position and projected image. The clip begins in the room. The transition from the opening follows Johnny’s description. |
+| Persona 4 Revival title clip · 00:01–00:10 | The cast occupies different depths around a warm screen. The camera shifts across the room as focus changes. | Seven people and Treacle share the screening room. Each menu option has a camera position and projected image. The clip begins in the room. The transition from the opening follows Johnny’s description. |
 | London opening · 01:22–01:29 | The rooftop fox leads into the completed title. | At 86.2 seconds the same playing video feeds the screen material. A 2.82-second pullback reveals the room. Skipping seeks to the title and uses a shorter move. |
 | Pause-menu reference · 00:09 and 00:17–00:41 | A large angled portrait gives way to compact party rows. | The pause menu puts the Doctor on one side and the commands on the other. Status and Persona carry the numerical detail. |
 | Persona 4 Revival gameplay · 00:10–00:32 | The wide arena gives way to an attack close-up. | Keep targets readable while deciding. During a move, push the camera towards the hit, animate the combatants and draw coloured arcs and sparks in the arena. |
@@ -148,23 +148,41 @@ The recordings are stereo AAC from the supplied videos. Morning and afternoon sh
 
 ## The cast
 
-Choose **Cast** in the projector room. Drag to turn the model, switch between idle and run or select Close-up. The 15 entries are 12 people with separate ward, campus and dungeon looks for the Doctor and two looks for Kit. Treacle and the enemies are built directly in the game.
+Choose **Cast** in the projector room. Drag to turn the model, switch between idle and run or select Close-up. The 16 entries are 13 people with separate ward, campus and dungeon looks for the Doctor and two looks for Kit. Treacle and the enemies are built directly in the game.
 
 | Character | Silhouette and detail |
 |---|---|
-| Doctor | Broken dark fringe, short flyaways, amber scarf, separate ward and masked outfits |
-| Kit Mercer | Taller copper forelock, opposing part, white shirt, second costume for the awakening |
-| Wren Ashdown | Curved plum bob, blunt fringe, temple clips and cat headphones |
-| Medical Student | Long pale curtain layers with separate moving lengths and a drop earring |
+| Doctor | Short dark hair, rust scarf, double-breasted navy coat and lanyard. He wears teal scrubs on shift and a goggled hat and leather satchel in Gaslight London. |
+| Kit Mercer | Tousled chestnut hair, purple varsity jacket with orange stripes, white T-shirt and trainers. He keeps his second costume for the awakening. |
+| Wren Ashdown | Violet bob with a swept fringe, amber eyes, silver hoops, orange headphones and a cat charm |
+| Rose Bell · Medical Student | Straight silver fringe, long hair, purple scrubs, stethoscope and ID badge |
+| Rich Girl — Empress | Long ivory coat, gold brooch, green eyes and a purple bow. She stands near the campus map during induction. |
 | Mina | Rose-coloured spiral tails, split fringe, tilted coronet and beads |
 | Attendant | Silver rolled bun, side waves, little blue cap and long blue dress |
 | Igor | Seated host with a high-backed chair, steepled fingers and four dialogue turns. His supplied 2D sprite faces into the dialogue from the lower left. The Cast page has Sit and Stand controls. |
 | Station Worker | Close curls, tapered sides and station green |
 | Alfie, Vale and ward staff | Different hairlines, clothing and accessories. Some secondary faces and crowd bodies share a base. |
 
-Igor uses the supplied OBJ and texture set, bound to the in-game skeleton with separate hand joints. The optional importer is `python3 tools/igor.py PATH_TO_ZIP`. The two base skins for the other characters come from the supplied **joker beta** and **Kotone** archives. Face meshes were fitted from Dan Heng for the Doctor, Phainon for Kit, Stelle for the Attendant, Makoto Yuki for Alfie, makoto_strikers for Rose and a head from the Bikini archive for Mina. Hair, costume details, proportions and poses are customised in the game. The supplied project sheets and portraits guide the design. Supporting names and the selection of evening activities are working choices where the outline left a role open.
+Igor uses the supplied OBJ and texture set, bound to the in-game skeleton with separate hand joints. The optional importer is `python3 tools/igor.py PATH_TO_ZIP`.
 
-The GLB package contains 15 self-contained glTF 2.0 files. Each uses a 16-joint skin and five baked clips named Idle, Run, Battle, Seated and Speak. The meshes range from 6,770 to 41,282 triangles. The browser adds live outlines, lighting, blinking and mouth movement. The chair belongs to the theatre and Cast viewer. Igor’s hand movements use the last two joints, which carry scarf motion on other characters. The two coffee cups and their hand poses are specific to the campus scene. An external GLB viewer will look a little different.
+The four everyday outfits use the full scans at every camera distance. Each has the source UVs and the three 2048 × 2048 maps for colour, normal and metallic roughness.
+
+| Cast entry | Supplied model | Vertices | Triangles |
+|---|---|---:|---:|
+| 01 · Doctor, Campus | Winter Agent | 441,408 | 779,460 |
+| 04 · Kit Mercer, Campus | Varsity Confidence | 416,186 | 746,132 |
+| 07 · Rose Bell | Silver Scrubs Nurse | 422,210 | 754,030 |
+| 09 · Rich Girl — Empress | Ivory Sentinel | 489,675 | 871,004 |
+
+To repeat the fit, run `python3 tools/fit_campus.py winter.glb varsity.glb silver.glb ivory.glb` with NumPy, using the four original paths in table order. The importer lowers each pair of sleeves separately and binds the coats, hair and limbs to the game skeleton. Run `node tools/export.cjs KEY` once per updated character with `hero`, `kit`, `rose` or `ivory` for KEY. The older Doctor asset remains in use for the hospital and Gaslight outfits. Kit's Gaslight outfit retains its original head and costume.
+
+Wren uses the supplied Violet Streetwear Sprite at full detail in every view. Her 485,708 source vertices and 841,318 triangles retain the original UVs and three 2048 × 2048 textures for colour, normals and roughness. The earrings and story charm add 999 triangles. The short bob and pleats have dedicated joints. WebGL 1 devices without 32-bit index support draw the same triangles in smaller batches. Her dialogue portrait is a separate asset.
+
+To refit Wren alone, run `python3 tools/fit_wren.py PATH_TO_VIOLET_STREETWEAR_SPRITE.glb` with NumPy installed. Run `node tools/export.cjs wren` to update her animated GLB and `python3 tools/build.py` to rebuild the game.
+
+Supporting skins and crowd extras use the supplied **joker beta** and **Kotone** archives. Face meshes were fitted from Phainon for Kit’s Gaslight outfit, Stelle for the Attendant, Makoto Yuki for Alfie and the Bikini archive for Mina. The older Doctor and Rose bases remain available for anonymous background students. Hair, costume details, proportions and poses are customised in the game. The supplied project sheets and portraits guide the design. Supporting names and the selection of evening activities are working choices where the outline left a role open.
+
+The GLB package contains 16 self-contained glTF 2.0 files. Each uses a 16-joint skin and five baked clips named Idle, Run, Battle, Seated and Speak. The browser adds live outlines, lighting, blinking and mouth movement. The chair belongs to the theatre and Cast viewer. Igor’s hand movements use the last two joints, which carry scarf motion on other characters. The two coffee cups and their hand poses are specific to the campus scene. An external GLB viewer will look a little different.
 
 ## Rebuilding and checking
 

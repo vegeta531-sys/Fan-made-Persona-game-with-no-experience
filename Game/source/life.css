@@ -65,5 +65,5 @@
 .cityFooter kbd{margin-right:.32rem}
 .cityFooter button:hover{background:var(--amber);color:var(--ink)}
 
-.castPreview nav{gap:.085rem}
-.castPreview nav button{padding:.19rem 1.18rem}
+.castPreview nav{gap:.065rem}
+.castPreview nav button{padding:.13rem 1.18rem}

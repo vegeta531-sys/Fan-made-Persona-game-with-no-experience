@@ -22,7 +22,8 @@ function createWorld(canvas,kind,lunch=1){
    return [camX+x*rc+z*rs,camZ+z*rc-x*rs]
  }
  function init(){
-  const vertex=stageVS,fragment=stageFS
+  const vertex=stageVS,fragment=gl.getExtension('OES_standard_derivatives')?
+    '#extension GL_OES_standard_derivatives : enable\n#define CAST_TANGENTS\n'+stageFS:stageFS
   program=gl.createProgram()
   for(let [t,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
     const sh=gl.createShader(t);gl.shaderSource(sh,src);gl.compileShader(sh)
@@ -105,17 +106,36 @@ function createWorld(canvas,kind,lunch=1){
  }
  function person(x,z,angle,phase,effort,t,key){cast.push({key,x,z,angle})}
  function actor(key,x,z,angle,phase,effort,t,stance=0,strike=0,direction={}){
+   if(direction.extra)key=crowdSkins[key]||key
    const pose=poseCast(key,x,z,angle,phase,effort,t,stance,strike,direction)
    if(direction.y)for(let i=13;i<pose.length;i+=16)pose[i]+=direction.y
    if(gl){actors.draw(key,pose,!studio&&!direction.seat,direction);return}
-   const {vertices:v,indices:idx}=castMesh(key,direction.coffee),points=[]
+   const mesh=castMesh(key,direction.coffee)
+   paintActor(key,mesh,pose)
+   if(mesh.prop)paintActor(key,mesh.prop,pose)
+ }
+ function paintActor(key,mesh,pose){
+   const {vertices:v,indices:idx}=mesh,points=[]
+   const paint=mesh.atlas?softwarePalette(mesh):null
    for(let i=0;i<v.length;i+=10){
-     const k=(v[i+9]>=16?Math.floor((v[i+9]-16)/16):v[i+9])*16
-     points.push([0,1,2].map(j=>pose[k+j]*v[i]+pose[k+j+4]*v[i+1]+pose[k+j+8]*v[i+2]+pose[k+j+12]))
+     const j=v[i+9],k=j<16?j*16:Math.floor((j-16)/16)*16,l=(Math.floor(j)%16)*16,w=j%1
+     const q=[]
+     for(let a=0;a<3;a++){
+       const u=pose[k+a]*v[i]+pose[k+a+4]*v[i+1]+pose[k+a+8]*v[i+2]+pose[k+a+12]
+       q.push(w?u*(1-w)+w*(pose[l+a]*v[i]+pose[l+a+4]*v[i+1]+pose[l+a+8]*v[i+2]+pose[l+a+12]):u)
+     }
+     points.push(q)
    }
    for(let i=0;i<idx.length;i+=3){
-     const p=idx[i]*10,c=v[p+6]<0?(key==='igor'?(v[p+6]===-16?[.02,.01,.01]:v[p+6]===-5?[.8,.79,.83]:v[p+6]===-1?[.15,.14,.21]:[.87,.73,.59]):v[p+6]===-1?[.91,.68,.56]:[.18,.14,.25]):[v[p+6],v[p+7],v[p+8]]
-     parts.push([[points[idx[i]],points[idx[i+1]],points[idx[i+2]]],...c.map(f=>f*(.85-.18*v[p+3]))])
+     const p=idx[i]*10,A=points[idx[i]],B=points[idx[i+1]],D=points[idx[i+2]]
+     if(paint&&v[p+6]===-2){
+       const a=B[0]-A[0],b=B[1]-A[1],c=B[2]-A[2],d=D[0]-A[0],e=D[1]-A[1],f=D[2]-A[2]
+       if((b*f-c*e)*(camX-A[0])+(c*d-a*f)*(camY-A[1])+(a*e-b*d)*(camZ-A[2])<=0)continue
+       parts.push([[A,B,D],paint[i],paint[i+1],paint[i+2]])
+       continue
+     }
+     const c=v[p+6]<0?(key==='igor'?(v[p+6]===-16?[.02,.01,.01]:v[p+6]===-5?[.8,.79,.83]:v[p+6]===-1?[.15,.14,.21]:[.87,.73,.59]):v[p+6]===-1?[.91,.68,.56]:[.18,.14,.25]):[v[p+6],v[p+7],v[p+8]]
+     parts.push([[A,B,D],...c.map(f=>f*(.85-.18*v[p+3]))])
    }
  }
  function tree(x,z){
@@ -780,4 +800,31 @@ function createWorld(canvas,kind,lunch=1){
    }
  }
  return {render,point,pick,half,end:indoor?17:21.4,accelerated:!!gl,dispose(){releaseDoor();if(gl){labels?.dispose();actors.dispose();gl.deleteBuffer(stageBuf);gl.deleteBuffer(actorBuf);gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext()}}}
+}
+
+
+// Sample each textured triangle once for computers without WebGL. Keep just
+// its colour so the full image and canvas are never copied per frame.
+const softwarePalettes=new WeakMap()
+function softwarePalette(mesh){
+ if(softwarePalettes.has(mesh))return softwarePalettes.get(mesh)
+ const image=castImage(mesh.atlas)
+ if(!image.complete||!image.naturalWidth)return null
+ const canvas=document.createElement('canvas'),size=mesh.normalMap?image.naturalWidth:1024
+ canvas.width=canvas.height=size
+ const ctx=canvas.getContext('2d')
+ ctx.drawImage(image,0,0,size,size)
+ const pixels=ctx.getImageData(0,0,size,size).data
+ const {vertices:v,indices:idx}=mesh,paint=new Float32Array(idx.length)
+ for(let i=0;i<idx.length;i+=3){
+   const a=idx[i]*10,b=idx[i+1]*10,c=idx[i+2]*10
+   const surface=v[a+6]
+   if(surface!==-2)continue
+   const xy=j=>Math.min(size-1,Math.max(0,Math.floor(size*(v[a+j]+v[b+j]+v[c+j])/3)))
+   const offset=4*(xy(7)+xy(8)*size)
+   const light=(.953+.11*v[a+4]-.07*v[a+3])/255
+   for(let j=0;j<3;j++)paint[i+j]=pixels[offset+j]*light
+ }
+ softwarePalettes.set(mesh,paint)
+ return paint
 }

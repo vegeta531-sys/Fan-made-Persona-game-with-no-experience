@@ -629,7 +629,7 @@ function filmClub(kit){
  lancets()
  proscenium()
  sofa()
- readingLamp(.31,6.59)
+ readingLamp(-1.54,6.59)
  readingLamp(3.98,6.59)
  table()
  booth()

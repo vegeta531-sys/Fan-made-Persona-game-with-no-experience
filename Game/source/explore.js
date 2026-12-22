@@ -34,6 +34,7 @@ const areas={
   [-2.36,5.8,'Campus map','The Queen’s Tower, South Kensington. I take a picture for Mum.'],
   [2.6,10,'Noticeboard','College radio needs a spare pair of hands. Someone’s drawn a cat over the QR code.'],
   [-5.58,9,'Café counter','A smudged till receipt reads “Kit × 2”. The barista points towards the marquee.'],
+  [1.39,5.7,scriptNames.EMPRESS,'“Induction? Through the arch. If a chap with two coffees asks, tell him I said the same thing ten minutes ago.”'],
   [5.5,16,'Man with two coffees','',null,true]]},
  library:{goal:'Find a place to work',tip:'Follow the lamps to the back desks',points:[
   [-2.13,5.29,'Returns trolley','Three overdue books on Victorian London. I know which one I’d rather be reading.'],

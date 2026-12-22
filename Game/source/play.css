@@ -14,7 +14,7 @@
 .talk{background:linear-gradient(0deg,#09041696 0%,transparent 39%),linear-gradient(95deg,#0d071e47,transparent)}
 .portrait{position:absolute;bottom:-5rem;right:8rem;height:56rem;max-width:52rem;object-fit:contain;object-position:bottom center;filter:drop-shadow(.62rem .38rem 0 #170b2382) drop-shadow(.3rem .06rem #ffb47b);animation:slide .32s ease-out both}
 .left .portrait{left:5rem;right:auto}
-.p-kit,.p-vale,.p-wolf,.p-alf{height:60rem;bottom:-9rem}
+.p-vale,.p-wolf,.p-alf{height:60rem;bottom:-9rem}
 .p-fox{height:36.5rem;bottom:8rem;right:12rem}
 .p-att,.p-mina{height:54rem;bottom:-2rem}
 .s-shadow{filter:brightness(.4) saturate(1.7) hue-rotate(250deg) drop-shadow(.3rem .1rem #ae4aff)}

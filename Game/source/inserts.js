@@ -15,6 +15,24 @@ function storyInsert(o,previous){
  if(o.id===4&&o.k==='walk'&&o.area==='hammersmith')return cut('SpareKey','The bus pulls away on King Street.',false,0)
  if(o.insert==='coffee')return cut('Induction','Kit hands over both coffees and unfolds his map.',true,0)
  if(o.id===8&&o.fx==='snap')return cut('Carnival','Mina turns into the light as her crown opens.',true,0)
+ if(o.id===9&&o.fx==='skipRecord'&&hasMovie('OffAir')){
+   // Only replace the 08:04 call. The next presenter confirms the clue at nine.
+   const call=route.slice(state.i,state.i+4)
+   if(route[state.i+4]?.clue!=='missing')return false
+   for(const row of call){appendLog(speaker(row.s),row.t);state.i++}
+   save()
+   storyMovie('OffAir','Kit calls the Doctor when Wren misses her radio show.',resume,null,false,[
+     [0.1,2.9,'[The record skips. A phone vibrates.]'],
+     [3.85,6.2,'Kit: You listening? I got through.'],
+     [6.23,8.78,'The bloke on the desk says Wren hasn’t turned up.'],
+     [9.1,10.81,'Doctor: Have you tried her mobile?'],
+     [11.17,12.56,'Kit: Four times.'],
+     [13.42,15.72,'She was the one who rang me at half six'],
+     [15.72,17.41,'to make sure I was awake.'],
+     [20,21.6,'[The radio clicks off.]']
+   ])
+   return true
+ }
  if(o.id===9&&previous?.clue==='nell')return cut('TheCall','Rain falls from the helmet strap. Kit turns his phone over.',true)
  if(o.id===12&&o.k==='reflect')return cut('LastTrain','Wren is the only reflection in the glass.')
  if(o.id===15&&o.j===0)return cut('Treacle','A fox in a purple scarf drops onto the ceiling.',false,0)

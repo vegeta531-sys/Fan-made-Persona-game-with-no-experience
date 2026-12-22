@@ -2,16 +2,27 @@
 const $=selector=>document.querySelector(selector),clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 const main=$('#main'),popup=$('#popup'),hud=$('#hud'),control=$('#control'),game=$('#game'),back=$('#backdrop'),atmos=$('#atmos')
 const keys=new Set(),art={},slot='lamplight:game:7',optionsKey='lamplight:options'
-function blobURL(pair){
- const [type,raw]=pair,parts=[]
+// Native decoding avoids making a second full-size string for each
+// skinned mesh. Bound temporary strings on browsers with only atob.
+function unpackAsset(raw){
+ if(Uint8Array.fromBase64)return Uint8Array.fromBase64(raw)
+ const padding=raw.endsWith('==')?2:raw.endsWith('=')?1:0
+ const out=new Uint8Array(raw.length/4*3-padding)
  for(let i=0;i<raw.length;i+=524288){
-  const bytes=atob(raw.slice(i,i+524288)),out=new Uint8Array(bytes.length)
-  for(let j=0;j<bytes.length;j++)out[j]=bytes.charCodeAt(j)
-  parts.push(out)
+  const bytes=atob(raw.slice(i,i+524288)),offset=i/4*3
+  for(let j=0;j<bytes.length;j++)out[offset+j]=bytes.charCodeAt(j)
  }
- return URL.createObjectURL(new Blob(parts,{type}))
+ return out
 }
-for(const key in artBytes)if(key.endsWith('Model')){const raw=atob(artBytes[key][1]);const u=new Uint8Array(raw.length);for(let i=0;i<u.length;i++)u[i]=raw.charCodeAt(i);art[key]=u.buffer;delete artBytes[key]}else if(artBytes[key][0]!=='video/mp4'){art[key]=blobURL(artBytes[key]);delete artBytes[key]}
+function blobURL([type,raw]){
+ return URL.createObjectURL(new Blob([unpackAsset(raw)],{type}))
+}
+for(const key in artBytes){
+ const [type,raw]=artBytes[key]
+ if(type==='video/mp4')continue
+ art[key]=key.endsWith('Model')?unpackAsset(raw).buffer:blobURL(artBytes[key])
+ delete artBytes[key]
+}
 const escapeHTML=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const picture=(key,cl='',alt='')=>`<img draggable="false" class="${cl}" src="${art[key]}" alt="${escapeHTML(alt)}">`
 const namesOfChapters=['Gaslight','Bed six','The contract','A spare key','Induction','Blind spots','Table for three','Mind the train','Off air','White lilies','The rumour','Last train','A broken door','Strike a match','Lost property','Missed calls','Bonfire','Street level']

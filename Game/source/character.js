@@ -1,9 +1,18 @@
-// London variations on the two supplied skins, in metres, Y up, facing +Z. Vertices
+// London cast, fitted to a shared skeleton, in metres, Y up, facing +Z. Vertices
 // are shared by the WebGL skin, software renderer and GLB exporter. No billboard actors.
 const meshCache=new Map()
-const castKeys=['hero','mask','ward','kit','wolf','wren','rose','mina','att','sister','alf','kofi','vale','senior','igor']
+const castKeys=['hero','mask','ward','kit','wolf','wren','rose','mina','att','sister','alf','kofi','vale','senior','igor','ivory']
 const headKeys={rose:'rose',mina:'mina',alf:'alfie',att:'att',hero:'doctor',ward:'doctor',mask:'doctor',kit:'kit',wolf:'kit'}
-const castScale=[1,1,1,1.019,1.019,.921,.944,.931,.976,.903,.994,1.033,1.011,.974,1]
+const castScale=[1,1,1,1.019,1.019,.921,.944,.931,.976,.903,.994,1.033,1.011,.974,1,.967]
+// Per-model landmarks in the neutral pose. Ward and Gaslight retain the earlier Doctor rig.
+const fittedCast={
+ johnny:{atlas:'johnny',eyeY:1.673,lipY:1.605,hipY:.956,shoulderX:.157,shoulderY:1.453,elbowX:.228,elbowY:1.190,elbowZ:-.009},
+ hero:{atlas:'winterAgent',normalMap:'winterAgentNormal',roughnessMap:'winterAgentRoughness',eyeY:1.673,lipY:1.607,hipY:.958,shoulderX:.165,shoulderY:1.46,elbowX:.241,elbowY:1.189,elbowZ:-.008,grip:[.261,.84,.055]},
+ kit:{atlas:'varsityKit',normalMap:'varsityKitNormal',roughnessMap:'varsityKitRoughness',eyeY:1.672,lipY:1.602,hipY:.96,shoulderX:.176,shoulderY:1.461,elbowX:.269,elbowY:1.18,elbowZ:-.018,grip:[.277,.859,.052]},
+ ivory:{atlas:'ivorySentinel',normalMap:'ivorySentinelNormal',roughnessMap:'ivorySentinelRoughness',eyeY:1.681,lipY:1.621,hipY:.987,shoulderX:.146,shoulderY:1.46,elbowX:.225,elbowY:1.226,elbowZ:-.009,grip:[.258,.879,.045]},
+ wren:{atlas:'wrenRadio',normalMap:'wrenRadioNormal',roughnessMap:'wrenRadioRoughness',eyeY:1.680,lipY:1.615,hipY:1.003,shoulderX:.154,shoulderY:1.436,elbowX:.221,elbowY:1.203,elbowZ:-.009},
+ rose:{atlas:'silverScrubs',normalMap:'silverScrubsNormal',roughnessMap:'silverScrubsRoughness',eyeY:1.674,lipY:1.608,hipY:.969,shoulderX:.15,shoulderY:1.456,elbowX:.225,elbowY:1.204,elbowZ:-.01,grip:[.268,.842,.04]}
+}
 // The source costume has separate islands with duplicated UV seam vertices.
 // Weld by position to label the head, hands, coat, etc. Keep the texture seams
 // in the final mesh. Remove the stock hair, head ornaments, chest bows and badges.
@@ -25,10 +34,16 @@ function wardrobeParts(vertices,triangles){
  for(let i=0;i<p.length;i++)p[i]=root(i)
  return navParts=p
 }
-function castMesh(key,coffee=false){
+const crowdSkins={hero:'crowdMan',rose:'crowdWoman',wren:'crowdRadio',kit:'crowdKit'}
+function castMesh(key,coffee=false,detail=false){
  coffee=coffee&&(key==='hero'||key==='kit')
- const cacheKey=coffee?key+'-coffee':key
+ // Full-detail outfits share one mesh across camera distances and scenes.
+ if(fittedCast[key]?.normalMap)detail=false
+ const cacheKey=key+(coffee?'-coffee':'')+(detail?'-detail':'')
  if(meshCache.has(cacheKey))return meshCache.get(cacheKey)
+ // The old bases are still used to dress anonymous students and passers-by.
+ const extra=key==='crowdMan'||key==='crowdWoman'||key==='crowdRadio'||key==='crowdKit'
+ if(extra)key=key==='crowdMan'?'hero':key==='crowdRadio'?'wren':key==='crowdKit'?'kit':'rose'
  const outfit=castKeys.indexOf(key)
  if(key==='igor'){
    const header=new Uint32Array(art.igorModel,0,2)
@@ -40,7 +55,7 @@ function castMesh(key,coffee=false){
  }
  const ward=key==='ward',mask=key==='mask',wolf=key==='wolf',kit=key==='kit'||wolf,wren=key==='wren',rose=key==='rose'
  const mina=key==='mina',att=key==='att',alf=key==='alf',kofi=key==='kofi',vale=key==='vale',senior=key==='senior',sister=key==='sister'
- const doctor=ward||mask||key==='hero',coat=doctor&&!ward,girl=outfit>=5&&outfit<10
+ const doctor=ward||mask||key==='hero',coat=doctor&&!ward,girl=outfit>=5&&outfit<10||key==='ivory'
  const black=0x181325,gold=0xe4ae61,cream=0xffefd2
  const hair=(rose?[0x786884,0xc3adbe,0xefe1e5,0xfffcf6]:
              wren?[0x29122d,0x452340,0x71425f,0xd49abb]:
@@ -54,6 +69,8 @@ function castMesh(key,coffee=false){
              sister?[0x12101f,0x271a2b,0x392439,0xa16e79]:
              [0x0e0e1b,0x201b2a,0x362c40,0x816e89])
  const verts=[],indices=[],pi=Math.PI,{sin,cos,sqrt}=Math
+ const unit=v=>{const len=Math.hypot(...v)||1;return v.map(x=>x/len)}
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
  let bone=0
  const col=m=>typeof m==='number'?[(m>>16)/255,(m>>8&255)/255,(m&255)/255]:m
  function add(p,n,m,j=bone){
@@ -107,7 +124,146 @@ function castMesh(key,coffee=false){
     return [p,normal.map((q,j)=>q+r[j]/len*s*.6),shine&&((i===1&&k===3)||(i===2&&k===4))?hair[3]:i===0?hair[0]:m]
    })
  }
- // Load the supplied skin and morph each London costume in the neutral pose.
+ // The Doctor arrives in winter clothes. Retain his hair, face, hands,
+ // trousers and shoes for the night shift, fitting a short-sleeved V neck
+ // between the jaw, cuffs and waist. Keep complete texture triangles.
+ function scrubs(v,f){
+   const ids=new Int32Array(v.length/10).fill(-1)
+   for(let i=0;i<v.length;i+=10){
+     const x=v[i],y=v[i+1],z=v[i+2],ax=Math.abs(x)
+     const jaw=Math.min(1.605,1.593-Math.min(.038,z*.50))
+     const hand=ax>.217&&y<.929,leg=ax<.204&&y<.829
+     if(y<jaw&&!hand&&!leg)continue
+     ids[i/10]=verts.length/10
+     for(let j=i;j<i+10;j++)verts.push(v[j])
+   }
+   for(let i=0;i<f.length;i+=3){
+     const a=ids[f[i]],b=ids[f[i+1]],c=ids[f[i+2]]
+     if(a>=0&&b>=0&&c>=0)indices.push(a,b,c)
+   }
+   const skin=0xf2be91,teal=0x237889,edge=0x164456,light=0x4aa4a8
+   bone=1
+   shell([[1.36,.097,.103,0,.008],[1.49,.068,.066,0,.007],[1.552,.051,.049,0,.007],[1.595,.049,.055,0,.008],[1.63,.045,.056,0,.008]],skin,28)
+   bone=0
+   oval(0,.938,.01,.171,.116,.113,0x302b2b,32)
+   for(const s of [-1,1]){
+     bone=s<0?3:6
+     shell([[.749,.061,.078,s*.086,.014],[.799,.077,.094,s*.086,.013],[.844,.082,.094,s*.086,.012],[.905,.081,.1,s*.088,.008],[.963,.076,.088,s*.086,.001]],0x342f2e,24)
+     bone=s<0?9:11
+     const start=verts.length
+     shell([[.896,.03,.039,s*.263,.026],[.938,.036,.044,s*.261,.02],[.988,.036,.042,s*.254,.012],
+       [1.11,.049,.055,s*.24,0],[1.165,.046,.051,s*.231,-.006],[1.193,.043,.05,s*.228,-.009],
+       [1.221,.045,.051,s*.221,-.006],[1.317,.051,.055,s*.199,-.003],[1.393,.053,.055,s*.18,0]],skin,22)
+     for(let i=start;i<verts.length;i+=10){
+       const k=Math.max(0,Math.min(1,(1.241-verts[i+1])/.105))
+       verts[i+9]=k===1?bone+1:k===0?bone:16+16*bone+bone+1+k
+     }
+     shell([[1.268,.048,.057,s*.212,-.004],[1.267,.069,.078,s*.21,-.004],[1.274,.070,.079,s*.21,-.004],
+       [1.285,.07,.08,s*.208,-.003],[1.366,.065,.078,s*.193,0],[1.45,.062,.073,s*.166,0],
+       [1.485,.049,.067,s*.145,.002],[1.506,.034,.052,s*.124,.002],[1.51,0,0,s*.1,0]],
+       (p,t,v,r)=>[edge,edge,teal,light,teal,teal,teal,teal,teal][r],28,
+       {warp(p,t,v){p[1]+=.017*s*sin(t)*(1-v)}})
+   }
+   const start=verts.length
+   bone=1
+   shell([[.931,.177,.123,0,.008],[.93,.192,.134,0,.008],[.938,.192,.134,0,.008],
+     [.993,.184,.131,0,.008],[1.038,.181,.123,0,.01],[1.065,.173,.119,0,.01],[1.089,.178,.122,0,.007],
+     [1.18,.165,.113,0,.005],[1.31,.182,.121,0,.004],[1.39,.19,.123,0,.004],
+     [1.451,.186,.114,0,.002],[1.495,.151,.092],[1.51,.112,.077],[1.522,.091,.075],
+     [1.53,.085,.072],[1.532,.061,.06],[1.508,.057,.058]],(p,t,v,r)=>r<2||r===14?edge:r===2||r===13?light:r===15?0x113644:teal,48,
+     {power:.86,warp(p,t,v,r){
+       if(r>=9)p[1]-=.128*Math.max(0,1-1.53*Math.abs(sin(t)))*Math.max(0,cos(t))*Math.min(1,(r-9)*.25)
+       if(r<8)p[2]+=.004*sin(6*t+.51*r)+.002*cos(11*t)
+     }})
+   for(let i=start;i<verts.length;i+=10){
+     const k=Math.max(0,Math.min(1,(verts[i+1]-.96)/.188))
+     const front=verts[i+2]>.029&&verts[i+1]<1.02
+     if(front){
+       const side=verts[i]<0?3:6
+       const w=Math.min(.74,Math.abs(verts[i])*14)*Math.min(1,(1.02-verts[i+1])/.08)
+       verts[i+9]=16+side+w
+     }else verts[i+9]=k===1?1:k===0?0:17+k
+   }
+   // Ribbed V binding, pocket welt, pen and ID.
+   for(const s of [-1,1]){
+     grid(3,15,(u,t,i)=>{
+       const x=s*(.008-.016*u+t*.079)
+       return [[x,1.376+.135*t+.008*u,.128-.064*t*t],[x*3,.18,1],i===0?light:i===3?edge:0x1b596d]
+     })
+   }
+   panel(0x216777,[.043,1.292,.128],[.135,1.292,.104],[.13,1.193,.098],[.086,1.178,.11],[.043,1.193,.121])
+   panel(light,[.043,1.296,.13],[.135,1.296,.106],[.135,1.288,.106],[.043,1.288,.13])
+   shell([[1.27,.004,.004,.068,.129],[1.331,.004,.004,.068,.129],[1.336,.003,.003,.068,.129]],cream,10)
+   addBadge()
+ }
+ // Keep the submitted meshes intact for their standard appearances. Append
+ // scene-specific geometry only when the character actually wears it.
+ const fitted=!extra&&(ward||mask?fittedCast.johnny:fittedCast[key])
+ if(fitted){
+   if(coffee){
+     // Reuse the actor's buffers, even in scenes where the cup is animated.
+     const base=castMesh(key)
+     addCoffee()
+     const prop={vertices:new Float32Array(verts),indices:new Uint16Array(indices)}
+     const result={...base,prop}
+     meshCache.set(cacheKey,result)
+     return result
+   }
+   const data=art[fitted.atlas+(detail?'Detail':'')+'Model']
+   const [nv,ni]=new Uint32Array(data,0,2),Index=nv>=65536?Uint32Array:Uint16Array
+   let vertices=new Float32Array(data,8,nv*10),faces=new Index(data,8+nv*40,ni)
+   if(wren){
+     // Append the story charm without boxing millions of source values.
+     radioDetails()
+     const decorated=new Float32Array(vertices.length+verts.length)
+     decorated.set(vertices);decorated.set(verts,vertices.length)
+     const decoratedFaces=new Uint32Array(ni+indices.length)
+     decoratedFaces.set(faces)
+     for(let i=0;i<indices.length;i++)decoratedFaces[ni+i]=nv+indices[i]
+     vertices=decorated;faces=decoratedFaces
+   }else if(ward||mask){
+     if(ward)scrubs(vertices,faces)
+     else{
+       for(const v of vertices)verts.push(v)
+       for(const i of faces)indices.push(i)
+       if(mask){
+         bone=6
+         const start=verts.length
+         addBag()
+         for(let i=start;i<verts.length;i+=10){
+           const x=verts[i]-.132,z=verts[i+2]-.14
+           verts[i]=.206+x*.562+z*.78
+           verts[i+1]=.918+.86*(verts[i+1]-.813)
+           verts[i+2]=.112+z*.562-x*.78
+           const nx=verts[i+3],nz=verts[i+5]
+           verts[i+3]=.585*nx+.811*nz;verts[i+5]=.585*nz-.811*nx
+         }
+         bone=1
+         // Cross-body strap with brass rivets, over the wool coat.
+         grid(4,20,(u,v,i)=>{
+           const x=-.145+.34*v+(u-.5)*.033
+           const z=.082+.061*sin(v*pi)+.049*v
+           return [[x,1.494-.507*v,z],[.05,.18,1],i===0||i===4?0xa46942:0x522f30,v<.62?1:v===1?6:38+(v-.62)/.38]
+         })
+         for(const v of [.176,.56])oval(-.145+.34*v,1.494-.507*v,.084+.061*sin(v*pi)+.049*v,.006,.006,.004,gold)
+         grid(3,28,(u,v,i)=>{
+           const a=v*pi,x=-.145+.33*v*v+(u-.5)*.031
+           const y=1.493+.031*sin(3*a)-.529*v*v
+           const z=.087-.237*Math.min(1,4*v)+.233*Math.pow(v,12)
+           return [[x,y,z],[.2,v<.2?1:0,-1],i===0||i===3?0x99603d:0x472426]
+         })
+         addTails()
+         addHat()
+       }
+     }
+     vertices=new Float32Array(verts)
+     faces=verts.length/10>=65536?new Uint32Array(indices):new Uint16Array(indices)
+   }
+   const result={...fitted,detail,vertices,indices:faces,outfit,scale:castScale[outfit],girl,head:null}
+   meshCache.set(cacheKey,result)
+   return result
+ }
+ // Load the supporting cast and morph their costumes in the neutral pose.
  const raw=art[girl?'navModel':'docModel'],[n,count]=new Uint32Array(raw,0,2)
  const imported=new Float32Array(raw,8,n*10),triangles=new Uint16Array(raw,8+n*40,count)
  const parts=girl?wardrobeParts(imported,triangles):null
@@ -300,14 +456,22 @@ function castMesh(key,coffee=false){
     }})
   }
   for(const s of [-1,1])oval(s*.16,1.529,-.023,.012,.006,.012,gold)
-  if(mask){
+  if(mask)addBag()
+  if(coat)addTails()
+ }
+ function addBag(){
     // leather book bag with flap, gusset, clasp and rivets
-    const bag=[[.71,.087,.044,.132,.138],[.732,.106,.049,.132,.138],[.895,.109,.05,.132,.14],[.915,.095,.041,.132,.14]]
+    const bag=[[.71,0,0,.132,.138],[.71,.087,.044,.132,.138],[.732,.106,.049,.132,.138],[.895,.109,.05,.132,.14],[.915,.095,.041,.132,.14],[.915,0,0,.132,.14]]
     shell(bag,0x6a372e,16,{power:.38})
     shell([[.821,.108,.053,.132,.14],[.836,.109,.053,.132,.14],[.908,.11,.051,.132,.14],[.917,.103,.048,.132,.14]],0x8b4d36,16,{power:.36})
-    oval(.132,.83,.195,.019,.017,.006,gold)
+    shell([[.812,.021,.006,.132,.19],[.824,.025,.006,.132,.191],[.864,.024,.005,.132,.192],[.867,.019,.004,.132,.192]],0x462429,12,{power:.42})
+    oval(.132,.835,.199,.016,.014,.006,gold)
+    for(const s of [-1,1]){
+      oval(.132+s*.079,.84,.193,.006,.006,.004,gold,8)
+      oval(.132+s*.082,.905,.143,.012,.013,.011,gold,8)
+    }
   }
-  if(coat){
+ function addTails(){
    for(let s=0;s<2;s++){
     bone=14+s
     const len=(s?.475:.735)*(mask?1.14:1)
@@ -320,7 +484,6 @@ function castMesh(key,coffee=false){
    }
    bone=1
   }
- }
  if(wren){
   shell([[1.306,.022,.03,0,-.105],[1.337,.093,.063,0,-.11],[1.394,.145,.097,0,-.098],[1.444,.157,.099,0,-.085],[1.485,.145,.092,0,-.065],[1.526,.115,.086,0,-.054],[1.535,.071,.064,0,-.037],[1.535,.042,.041,0,-.021]],(p,t,v,r)=>[0x752f1f,0xb63e14,0xe86514,0xf57421,0xd65517,0xf27424,0xff9b37,0x932816][r],34,{warp(p,t,v){p[1]+=.013*sin(t*3+v*5)+.013*cos(t*2);p[2]-=.01*cos(t*6)}})
   for(let s of [-1,1]){
@@ -332,8 +495,41 @@ function castMesh(key,coffee=false){
 
   }
  }
- if(coffee){
+ function radioDetails(){
+   // The ear is partly covered by the short bob. The hoops sit just
+   // under its edge. Coordinates for rings and cord are millimetres.
+   const metal=0xdbc9c5,steel=0x6d5664
+   function ring(x,y,z,angle,r,thick){
+     const c=cos(angle),s=sin(angle)
+     grid(14,5,(u,v)=>{
+       const a=u*pi*2,b=v*pi*2,d=r+thick*cos(b),nx=cos(a)*cos(b),nz=sin(b)
+       const n=[nx*c-nz*s,sin(a)*cos(b),nx*s+nz*c]
+       return [[(x+d*cos(a)*c-thick*nz*s)*.001,(y+1.25*d*sin(a))*.001,(z+d*cos(a)*s+thick*nz*c)*.001],
+         n,n[1]>.25||n[2]>.82?0xffefcd:n[1]<-.36?steel:metal]
+     })
+   }
+   bone=2
+   ring(-82,1623,32,.79,6.8,1.65)
+   ring(-74,1618,39,.68,7.3,1.65)
+   oval(-.088,1.642,.042,.0036,.0036,.0036,metal,8)
+   // The clue from the library and the last train. Its left ear folds down.
+   bone=1
+   cord([[-42,1506,113],[-55,1474,110],[-68,1452,127]],0x291628,2.25)
+   const charm=verts.length
+   ring(-68,1450,139,.13,5.6,1.65)
+   const orange=0xff7a1f
+   oval(-.068,1.421,.14,.025,.020,.011,orange,14)
+   shell([[1.428,.011,.008,-.082,.14],[1.444,.008,.006,-.086,.14],[1.448,.002,.001,-.079,.146]],orange,9)
+   shell([[1.428,.011,.008,-.054,.14],[1.438,.008,.006,-.051,.14],[1.451,.001,.001,-.047,.14]],orange,9)
+   panel(0x9b3e24,[-.089,1.442,.148],[-.081,1.436,.148],[-.085,1.436,.148])
+   panel(0x9b3e24,[-.049,1.446,.145],[-.05,1.435,.148],[-.056,1.436,.148])
+   for(let s of [-1,1])oval(-.068+s*.0094,1.422,.1506,.00245,.0035,.0015,0x231527,7)
+   panel(0x59182a,[-.0703,1.418,.1512],[-.068,1.415,.1512],[-.0657,1.418,.1512])
+   for(let i=charm+2;i<verts.length;i+=10)verts[i]+=.002-(verts[i-1]-1.421)*.48
+ }
+ function addCoffee(){
    bone=12
+   const [gx,gy,gz]=fitted.grip
    const start=verts.length
    // The lid faces along the hand's local Z axis, upright when the elbow bends.
    shell([[-.064,.001,.001],[-.064,.032,.032],[-.061,.033,.033],[.064,.044,.044],[.067,.044,.044]],0xfff2de,28)
@@ -346,8 +542,8 @@ function castMesh(key,coffee=false){
    oval(-.018,.001,.04,.007,.007,.002,0xffedc7,10)
    for(let i=start;i<verts.length;i+=10){
      const y=verts[i+1],ny=verts[i+4]
-     verts[i]+=.209*(kit?1.065:1)
-     verts[i+1]=.861-verts[i+2];verts[i+2]=y
+     verts[i]+=gx-.022
+     verts[i+1]=gy-verts[i+2];verts[i+2]=y+gz
      verts[i+4]=-verts[i+5];verts[i+5]=ny
    }
    bone=1
@@ -356,8 +552,9 @@ function castMesh(key,coffee=false){
    let t=j/24*pi*2,x=sin(t),z=cos(t)
    lock([[x*.086,1.501,z*.081],[x*.164,1.556,z*.113],[x*.238,1.472,z*.134],[x*.321,1.375+.035*sin(7*t),z*.169]],.065,j%3===1?0x725568:0x9c8384,[x,.37,z])
  }
- if(ward||rose||sister||senior){
-   const z=rose||sister?.127:.151
+ if(ward||rose||sister||senior)addBadge()
+ function addBadge(){
+   const z=ward?.116:rose||sister?.127:.151
    panel(0x262141,[-.118,1.283,z],[-.042,1.283,z+.008],[-.042,1.181,z+.008],[-.118,1.181,z])
    panel(cream,[-.113,1.27,z+.003],[-.047,1.27,z+.011],[-.047,1.187,z+.011],[-.113,1.187,z+.003])
    panel(0xff7a29,[-.096,1.304,z+.005],[-.066,1.304,z+.01],[-.066,1.272,z+.013],[-.096,1.272,z+.008])
@@ -371,8 +568,6 @@ function castMesh(key,coffee=false){
   const l=col(a),r=col(b)
   return l.map((x,i)=>x+(r[i]-x)*t)
  }
- const unit=v=>{const len=Math.hypot(...v)||1;return v.map(x=>x/len)}
- const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
  function pathAt(path,f){
    const k=Math.min(path.length-2,Math.floor(f*(path.length-1))),q=f*(path.length-1)-k
    const a=path[Math.max(0,k-1)],b=path[k],c=path[k+1],d=path[Math.min(path.length-1,k+2)]
@@ -912,7 +1107,9 @@ function castMesh(key,coffee=false){
  else if(!girl)swept()
  if(vale||senior)wireRims()
  bone=2
- if(mask){
+ if(mask)addHat()
+ function addHat(){
+  bone=2
   shell([[1.777,.185,.179],[1.784,.237,.234],[1.79,.239,.234],[1.807,.142,.139],[1.909,.133,.13],[1.951,.155,.147],[1.96,.14,.137],[1.962,0,0]],0x241d2f,40,{warp(p,t,v,r){if(r<4)p[1]+=.008*sin(2*t)}})
   shell([[1.817,.151,.151],[1.844,.146,.146]],0x784839,28)
   for(let i=-1;i<=1;i++)oval(i*.042,1.832,-.149,.008,.009,.007,gold,7)
@@ -938,7 +1135,7 @@ function castMesh(key,coffee=false){
 // hips and chest, heel lift, breathing, a separate head turn and two scarf ends.
 function poseCast(key,x,z,yaw,phase,move,t,stance=0,strike=0,direction={}){
  const {seat=0,gesture=0,nod=0,turn=0,lean=0}=direction
- const girl=castMesh(key).girl,M=new Float32Array(16*16),{cos,sin,max}=Math
+ const mesh=castMesh(key),girl=mesh.girl,fit=!!mesh.atlas,M=new Float32Array(16*16),{cos,sin,max}=Math
  function joint(index,parent,X,Y,Z,a=0,b=0,c=0){
   const i=index*16,k=parent*16,ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b),cc=cos(c),sc=sin(c)
   const R=[cb*cc+sb*sa*sc,ca*sc,-sb*cc+cb*sa*sc,-cb*sc+sb*sa*cc,ca*cc,sb*sc+cb*sa*cc,sb*ca,-sa,cb*ca]
@@ -988,38 +1185,60 @@ function poseCast(key,x,z,yaw,phase,move,t,stance=0,strike=0,direction={}){
    joint(13,1,0,.95,0)
    return M
  }
- const sc=castMesh(key).scale,twist=sin(phase)*move,step=cos(phase)*move
+ const {scale:sc,hipY=girl?1.048:.977,shoulderX=girl?.131:.152,shoulderY=girl?1.472:1.489,
+        elbowX=girl?.18:.197,elbowY=girl?1.2:1.217,elbowZ=0}=mesh
+ const radio=mesh.atlas==='wrenRadio'
+ const twist=sin(phase)*move,step=cos(phase)*move
  const a=yaw-.113*twist+.07*(1-move)+stance*.15
  M[0]=M[10]=sc*cos(a);M[2]=-sc*sin(a);M[8]=sc*sin(a);M[5]=sc;M[15]=1
  M[12]=x+.019*step*cos(a);M[13]=(.003+.042*twist*twist-.03*move-.037*stance-.044*strike)*sc;M[14]=z-.019*step*sin(a)
- M[13]+=seat*(.584-sc*(girl?1.048:.977))
+ M[13]+=seat*(.584-sc*hipY)
  joint(1,0,0,1,0,lean+.079*seat+.125*move+.008*sin(2*t)+.116*stance+.16*strike,.267*twist-.125*stance+.28*strike,-.026*step-.022*(1-move))
- joint(2,1,0,1.573,0,nod-.079*move+.018*cos(2*t)-.094*stance,turn-.147*twist+.072*sin(1.2*t)-.065,.013*sin(t*2.2))
+ joint(2,1,0,fit?1.557:1.573,0,nod-.079*move+.018*cos(2*t)-.094*stance,turn-.147*twist+.072*sin(1.2*t)-.065,.013*sin(t*2.2))
  for(let s of [-1,1]){
    const hip=s<0?3:6,arm=s<0?9:11
    const lift=max(0,step*s),swing=s*twist
-   const thigh=(1-seat)*(-.49*swing-.43*lift-.067-.19*stance*s-.3*stance)-seat*1.48
-   const flex=(1-seat)*(1.074*lift+.15*move+.122+.454*stance+.19*max(0,-s)*strike)+seat*1.54
-   joint(hip,0,s*.087,girl?1.048:.977,girl?.013:.029,thigh,.064*s,s*(.004+.106*stance))
-   joint(hip+1,hip,s*.089,girl?.562:.544,girl?.027:.007,flex)
-   joint(hip+2,hip+1,s*.091,.105,girl?.014:-.018,-thigh-flex+.51*lift-.12*max(0,swing))
+   const stride=fit&&girl?.80:1
+   const thigh=(1-seat)*(-stride*(.49*swing+.43*lift)-.067-.19*stance*s-.3*stance)-seat*1.48
+   const flex=(1-seat)*(stride*(1.074*lift+.15*move)+.122+.454*stance+.19*max(0,-s)*strike)+seat*1.54
+   joint(hip,0,s*(fit?.094:.087),hipY,fit?.008:girl?.013:.029,thigh,(.064-(radio?.149*seat:0))*s,s*(.004+.106*stance))
+   joint(hip+1,hip,s*.089,fit?.53:girl?.562:.544,!fit&&girl?.027:.007,flex)
+   joint(hip+2,hip+1,s*.091,.105,!fit&&girl?.014:-.018,-thigh-flex+.51*lift-.12*max(0,swing))
    if(s===direction.canopy){
-     joint(arm,1,s*(girl?.131:.152),girl?1.472:1.489,0,-.067,0,s*.045)
-     joint(arm+1,arm,s*(girl?.18:.197),girl?1.2:1.217,0,-1.586,-s*.21)
+     joint(arm,1,s*shoulderX,shoulderY,0,-.067,0,s*.045)
+     joint(arm+1,arm,s*elbowX,elbowY,elbowZ,-1.586,-s*.21)
      continue
    }
    if(s>0&&direction.coffee&&(key==='kit'||key==='hero')){
      const lift=.036-.023*gesture+.013*sin(t*2.2)+.035*move*swing
-     joint(arm,1,.152,1.489,0,lift,0,.044+.018*gesture)
-     joint(arm+1,arm,.197,1.217,0,-Math.PI*.5-lift-.021*gesture,-.42-.046*gesture)
+     joint(arm,1,shoulderX,shoulderY,0,lift,0,.044+.018*gesture)
+     joint(arm+1,arm,elbowX,elbowY,elbowZ,-Math.PI*.5-lift-.021*gesture,-.42-.046*gesture)
      continue
    }
    const talk=s<0?gesture:0
-   joint(arm,1,s*(girl?.131:.152),girl?1.472:1.489,0,-talk*.44-.38*seat+.55*swing+.189+.086*move+.087*stance-.97*strike*s,0,s*(.006+.042*move+.054*seat+.24*talk+.147*stance+.193*strike))
-   joint(arm+1,arm,s*(girl?.18:.197),girl?1.2:1.217,0,-.225-.91*seat-talk*(1.12-.55*seat)-.53*move-.67*stance+.265*strike,-s*(.05+.29*stance+.25*seat+.39*talk))
+   joint(arm,1,s*shoulderX,shoulderY,0,-talk*.44-.38*seat+.55*swing+.189+.086*move+.087*stance-.97*strike*s,0,s*(.006+.042*move+(radio?-.055:.054)*seat+.24*talk+.147*stance+.193*strike))
+   joint(arm+1,arm,s*elbowX,elbowY,elbowZ,-.225-(radio?.783:.91)*seat-talk*(1.12-.55*seat)-.53*move-.67*stance+.265*strike,-s*(.05+.29*stance+(radio?.416:.25)*seat+.39*talk))
  }
- joint(13,0,0,girl?1.05:.969,0,-seat*(girl?1.535:1.23)+.09*move+.107*step,-.07*twist)
- if(girl){
+ if(radio){
+   // The front pleats drape over the lap from the jacket hem.
+   const drape=-1.188*seat-(1-seat)*(.053+.284*Math.abs(twist)+.098*Math.abs(step)+stance*.35)
+   joint(13,0,0,1.044,.039,drape,-.031*twist,.08*twist)
+   // The short bob turns with the jaw. Its ends catch up a beat later.
+   for(const s of [-1,1])joint(s<0?14:15,2,s*.078,1.70,-.003,
+     .049*move+.048*step+.01*sin(t*2+s)-.29*nod,-.12*turn-.058*twist,s*.024*sin(t*2.6+s)+.052*step)
+   return M
+ }
+ if(key==='hero'||key==='ivory'){
+   // The open fronts follow the thighs. The rear seam trails the stride
+   // and folds under the seat without tugging either trouser leg.
+   joint(13,0,0,hipY,0,-1.45*seat+(1-seat)*(.14*move+.06*step-.04),-.034*twist)
+ }else joint(13,0,0,fit?hipY:girl?1.05:.969,0,-seat*(girl?1.535:1.23)+.09*move+.107*step,-.07*twist)
+ if(fit&&girl){
+   // Both halves of the loose hair share the nape. A slight delayed
+   // rotation keeps the tips clear of the coat when walking and talking.
+   for(const s of [-1,1])joint(s<0?14:15,1,0,1.52,-.082,
+     .022+.105*move+.032*step+.014*sin(t*2.3),.1*turn-.034*twist,.026*step+.014*sin(t*1.9))
+ }else if(girl){
   for(let s of [-1,1]){
    const twin=key==='mina'
    joint(s<0?14:15,2,twin?s*.108:s*.051,twin?1.747:1.62,twin?-.021:-.098,

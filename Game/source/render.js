@@ -7,6 +7,8 @@ uniform vec4 view;
 uniform mat4 bones[16];
 uniform vec4 expression;
 uniform mediump int pass;
+uniform mediump int customFace;
+uniform mediump int look;
 varying float sleeve;varying vec3 rest;varying vec3 col; varying vec3 pos; varying vec3 norm; varying float dist;
 void main(){
  vec3 p=a;norm=vec3(0.,1.,0.);
@@ -18,9 +20,13 @@ void main(){
     m=bones[int(floor(code/16.))]*(1.-w)+bones[int(mod(floor(code),16.))]*w;
    }
    // Expressive motion stays in the unposed head frame, centred on that face's features.
-   if((b.r==-4.||b.r==-7.||b.r==-11.)&&p.z>.04&&p.y>1.57){
+   if(((customFace>=2&&b.r==-2.)||b.r==-4.||b.r==-7.||b.r==-11.)&&p.z>.04&&p.y>1.57){
      float ax=abs(p.x),dy=p.y-expression.z,dm=p.y-expression.w;
      float lid=smoothstep(.006,.019,ax)*(1.-smoothstep(.059,.073,ax))*(1.-smoothstep(.012,.028,abs(dy)));
+     // Keep the swept fringe clear of Wren's eyelids.
+     if(look==5&&customFace>=2)lid*=(1.-smoothstep(.094,.104,p.z))*(1.-smoothstep(.055,.061,ax));
+     if(customFace==3&&look==6)lid*=(1.-smoothstep(.016,.021,dy))*(1.-smoothstep(.053,.060,ax));
+     if(customFace==3&&look==15)lid*=(1.-smoothstep(.101,.11,p.z))*(1.-smoothstep(.05,.063,ax));
      float lip=(1.-smoothstep(.016,.034,ax))*(1.-smoothstep(.005,.022,abs(dm)));
      float jaw=(1.-smoothstep(.022,.062,ax))*(1.-smoothstep(-.024,.001,dm));
      p.y-=expression.x*(dy+.003)*lid;
@@ -36,7 +42,12 @@ void main(){
    p=(m*vec4(p,1.)).xyz;
    norm=normalize(mat3(m)*normal);
    if(pass==1)p=vec3(p.x+.48*p.y,.023,p.z-.42*p.y);
-   if(pass==2)p+=norm*(b.r==-4.||b.r==-7.||b.r==-11.?.00058:.00215);
+   if(pass==2){
+     bool fine=(customFace>=2&&b.r==-2.&&a.y>1.55)||b.r==-4.||b.r==-7.||b.r==-11.;
+     float outline=fine?.00058:.00215;
+     if(customFace==3&&fine)outline=mix(.00058,.0014,smoothstep(.056,.087,abs(a.x))+smoothstep(1.707,1.733,a.y)*(1.-smoothstep(.056,.087,abs(a.x))));
+     p+=norm*outline;
+   }
  }
  vec3 v=p-eye;
  vec3 q=vec3(v.x*view.x-v.z*view.y,v.y,v.z*view.x+v.x*view.y);
@@ -56,6 +67,8 @@ uniform vec4 expression;
 vec3 surface(){
  float m=-col.r;
  vec2 uv=clamp(col.gb,.001,.999);
+ if(customFace>=2&&abs(m-2.)<.01)return texture2D(bodyMap,customFace==3?col.gb:uv).rgb;
+
  if(look==14){
    if(m<3.)return texture2D(bodyMap,uv).rgb*(abs(rest.x)>.93?vec3(1.06,1.025,.98):vec3(.93,1.01,1.16));
    if(m<7.)return texture2D(hairMap,uv).rgb;
@@ -156,20 +169,97 @@ void main(){
  float f=outside>.1?smoothstep(8.,43.,dist):smoothstep(6.,34.,dist);
  vec3 c=col;
  float edge=abs(pos.x);float y=pos.y;
- if(pass>0){
+ if(pass>0&&pass<3&&customFace==3){
+   // An opaque scan needs no material sampling in the two silhouette passes.
+   c=pass==2?vec3(.045,.026,.083):mix(vec3(.092,.052,.15),vec3(.34,.265,.35),outside);
+ }else if(pass>0){
    vec3 N=normalize(norm);vec3 V=normalize(eye-pos);
    float rim=1.-max(dot(N,V),0.);
    float l=dot(N,normalize(vec3(-.64,.75,-.33)));
-   c=surface();
+   vec3 albedo=surface();
+   c=albedo;
    float shadow=1.-smoothstep(-.23,-.19,l);
    vec3 tint=mix(vec3(.66,.62,.83),vec3(.68,.74,.95),dungeon);
-   float skin=(abs(col.r+4.)<.02||col.r< -9.5||abs(col.r+7.)<.05)?1.:0.;
+   bool face=abs(col.r+4.)<.02||(customFace>=2&&abs(col.r+2.)<.02&&rest.y>1.55&&rest.z>.035&&abs(rest.x)<.092);
+   float skin=(face||col.r< -9.5||abs(col.r+7.)<.05)?1.:0.;
    c*=mix(vec3(1.04,1.01,1.02),tint,shadow*(1.-skin*.75));
    c+=smoothstep(.78,.82,l)*vec3(.039,.024,.025);
    c+=mix(vec3(.95,.62,.33),vec3(.95,.41,.16),dungeon)*smoothstep(.64,.84,rim)*smoothstep(.08,.86,-N.x+N.y)*.6;
    c+=vec3(.26,.25,.6)*smoothstep(.71,.87,rim)*max(N.x,0.)*.59;
-   if(skin>.5)c=mix(c,surface(),.79);
-   if(expression.y>.02&&abs(col.r+4.)<.02&&rest.z>.056&&abs(rest.x)<.026){
+   if(skin>.5)c=mix(c,albedo,.79);
+   if(customFace==3&&abs(col.r+2.)<.01){
+     // Full scans have a continuous colour atlas. Slots 1 and 2 hold the tangent
+     // normals and packed metallic/roughness map instead of a separate face.
+     vec3 detail=texture2D(faceMap,col.gb).rgb*2.-1.;
+     float rough=texture2D(hairMap,col.gb).g;
+#ifdef CAST_TANGENTS
+     vec3 px=dFdx(pos),py=dFdy(pos);
+     vec2 ux=dFdx(col.gb),uy=dFdy(col.gb);
+     vec3 tx=cross(py,N),ty=cross(N,px);
+     vec3 T=tx*ux.x+ty*uy.x,B=tx*ux.y+ty*uy.y;
+     float scale=inversesqrt(max(max(dot(T,T),dot(B,B)),1.e-24));
+     N=normalize(N*max(detail.z,.3)+(T*detail.x+B*detail.y)*scale);
+#endif
+     float light=dot(N,normalize(vec3(-.48,.78,-.35)));
+     float spec=max(0.,dot(N,normalize(V+vec3(-.39,.79,-.15))));
+     float sheen=smoothstep(.84+.12*rough,.98+.018*rough,spec)*(1.-rough);
+     float band=smoothstep(-.115,-.036,light);
+     float edgeLight=smoothstep(.62,.88,rim)*max(0.,N.y-N.x*.55);
+     bool bob=look==5&&rest.y>1.584&&albedo.b>albedo.r+.018&&albedo.b>albedo.g+.06;
+     bool skinTone=albedo.r>.57&&albedo.b>.38&&albedo.g>.42&&albedo.r>albedo.b;
+     if(look!=5){
+       // Give skin a soft terminator. Keep the stronger ink and the band
+       // of reflected light in the hair, jacket folds and coat stitching.
+       float value=dot(albedo,vec3(.28,.57,.15));
+       bool pale=look==6||look==15;
+       // The parting and bangs cross the forehead at different heights.
+       // Separate the warm skin pigment from the cool silver or ivory strands.
+       float warmth=albedo.r-albedo.g;
+       bool skinPigment=warmth>(look==6?.024:.069)&&albedo.g>albedo.b;
+       bool hair=pale?value>.49&&((rest.y>1.553&&!skinPigment)||
+         (rest.y>1.086&&rest.z<-.066&&sleeve<.3)):
+         rest.y>1.61&&value<.39&&(rest.z<.06||abs(rest.x)>.064||rest.y>1.706);
+       bool hand=sleeve>.7&&rest.y<(look==6?1.29:look==3?1.035:.954);
+       if(!hair&&(face||hand||rest.y>1.48&&skinTone&&skinPigment)){
+         float shade=smoothstep(-.64,-.12,light);
+         c=albedo*mix(vec3(.884,.814,.86),vec3(1.025,1.,.994),shade);
+         if(pale){
+           c*=mix(vec3(.99,.976,.984),vec3(.955,.894,.895),smoothstep(.5,.86,rim));
+           c+=vec3(.019,.013,.012)*sheen;
+         }else{
+           c+=vec3(.081,.062,.06)*sheen;
+           c*=1.-.118*smoothstep(.64,.84,rim);
+         }
+       }else{
+         float shine=hair?1.:.42;
+         float white=smoothstep(.63,.93,value);
+         c=albedo*mix(vec3(.765,.708,.856),vec3(1.125,1.094,1.118)-.119*white,band);
+         c+=vec3(.238,.183,.245)*sheen*shine+vec3(.29,.211,.15)*edgeLight*(1.-.56*white);
+         c+=vec3(.039,.036,.058)*(1.-white)*smoothstep(.72,.87,light);
+         if(pale&&hair)c=min(c,vec3(.987,.979,1.));
+         c=mix(c,vec3(.036,.015,.073),smoothstep(.79,.945,rim)*(.69-.26*white));
+       }
+     }else if(bob){
+       // Retain the painted violet values. A narrow reflection moves across
+       // the sculpted locks and breaks up along the source's painted streaks.
+       float peak=dot(albedo,vec3(.24,.24,.52));
+       float glint=smoothstep(.47,.61,peak)*smoothstep(1.69,1.739,rest.y);
+       c=albedo*mix(vec3(.7,.65,.85),vec3(1.07,1.06,1.09),band);
+       c+=vec3(.35,.28,.4)*(sheen+glint*.76)+vec3(.49,.34,.39)*edgeLight;
+       c=mix(c,vec3(.064,.026,.107),.73*smoothstep(.8,.95,rim));
+     }else if(face||skinTone){
+       float soft=smoothstep(-.56,-.16,light);
+       c=albedo*mix(vec3(.924,.858,.875),vec3(1.015,1.,1.),soft);
+       c+=vec3(.094,.072,.081)*sheen;
+       c=mix(c,c*vec3(.82,.68,.73),smoothstep(.63,.77,rim)*.57);
+     }else{
+       c=albedo*mix(vec3(.795,.745,.908),vec3(1.14,1.1,1.14),band);
+       c+=vec3(.127,.111,.139)*sheen+vec3(.37,.245,.141)*edgeLight;
+       c+=vec3(.041,.038,.052)*smoothstep(.76,.84,light);
+       c=mix(c,vec3(.029,.014,.058),smoothstep(.79,.93,rim)*.64);
+     }
+   }
+   if(expression.y>.02&&face&&rest.z>.056&&abs(rest.x)<.026){
      float lipY=rest.y-expression.w;
      float radius=length(vec2(rest.x/(.011+.004*expression.y),lipY/(.00042+.0035*expression.y)));
      vec3 inside=mix(vec3(.55,.195,.227),vec3(.212,.073,.119),smoothstep(-.003,.0,lipY));
@@ -253,7 +343,7 @@ void main(){
        }
      }
    }else if(roomLight>1.5){
-     vec3 bulb=vec3(min(abs(pos.x-.31),abs(pos.x-3.98)),y-1.65,pos.z-6.59);
+     vec3 bulb=vec3(min(abs(pos.x+1.54),abs(pos.x-3.98)),y-1.65,pos.z-6.59);
      vec3 wall=vec3(edge-6.54,y-2.8,min(abs(abs(pos.z)-3.68),abs(pos.z-7.36)));
      float glow=.72/(.41+dot(bulb,bulb)*1.68)+.56/(.5+dot(wall,wall)*1.52);
      c*=vec3(.88,.85,.98);
@@ -324,13 +414,55 @@ function castImage(name){
  }
  return castImages.get(name)
 }
+// Preserve triangle order and every UV seam on WebGL 1 devices that only
+// accept 16-bit indices. Vertices on a batch boundary are copied verbatim.
+function uploadCastMesh(mesh,wide,upload){
+ const {vertices,indices}=mesh
+ if(wide||indices.BYTES_PER_ELEMENT===2)return [upload(vertices,indices)]
+ const parts=[],ids=new Int32Array(vertices.length/10).fill(-1)
+ const batch=new Float32Array(65535*10),faces=new Uint16Array(65535*6)
+ let count=0,n=0
+ function flush(){
+   parts.push(upload(batch.subarray(0,count*10),faces.subarray(0,n)))
+   ids.fill(-1);count=n=0
+ }
+ for(let i=0;i<indices.length;i+=3){
+   if(count>65532||n===faces.length)flush()
+   for(let j=i;j<i+3;j++){
+     const id=indices[j]
+     if(ids[id]<0){
+       ids[id]=count
+       for(let k=0;k<10;k++)batch[10*count+k]=vertices[10*id+k]
+       count++
+     }
+     faces[n++]=ids[id]
+   }
+ }
+ if(n)flush()
+ return parts
+}
 function castRenderer(gl,program){
+ const wide=gl.getExtension('OES_element_index_uint')
+ function upload(vertices,indices){
+   const m={v:gl.createBuffer(),i:gl.createBuffer(),n:indices.length,
+     type:indices.BYTES_PER_ELEMENT===4?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT}
+   gl.bindBuffer(gl.ARRAY_BUFFER,m.v);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW)
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW)
+   return m
+ }
  const buffers=new Map(),textures=[],attr=k=>gl.getAttribLocation(program,k),uniform=k=>gl.getUniformLocation(program,k)
  const slots=[attr('a'),attr('normal'),attr('b'),attr('joint')],pass=uniform('pass'),joints=uniform('bones[0]')
  let gone=false
  const textureNames=['c0001_t01_body02B','c0001_t01_face01','c0001_t01_hair01','c0001_t01_hand01','coat','c0001_t01_hair_S','c0001_t01_face01_shadow','c0001_t01_body01_shadow','PC079_01_body_bc','PC079_01_face_bc','PC079_01_hair_bc','PC079_01_eye_bc']
  const igorSlot=textureNames.length
  textureNames.push('igorBody','igorFace','igorHair')
+ const atlasSlots=new Map()
+ for(const {atlas,normalMap,roughnessMap} of Object.values(fittedCast)){
+   for(const id of [atlas,normalMap,roughnessMap])if(id){
+     atlasSlots.set(id,textureNames.length)
+     textureNames.push(id)
+   }
+ }
  const faceSlots=new Map()
  for(const id of new Set(Object.values(headKeys))){
    if(art[id+'Model']&&art[id+'Face']&&art[id+'Eye']){
@@ -341,51 +473,68 @@ function castRenderer(gl,program){
  const extra=uniform('extra'),outfit=uniform('look'),customFace=uniform('customFace'),expression=uniform('expression')
  const lipCentres=[1.617,1.617,1.617,1.6194,1.6194,1.6061,1.6046,1.6066,1.607,1.6061,1.61,1.6159,1.6159,1.6159]
  for(const [i,u] of ['bodyMap','faceMap','hairMap','detailMap','cloth','glints','faceShade','coatShade'].entries())gl.uniform1i(uniform(u),i)
- for(const name of textureNames)castImage(name)
+ // Defer the full 2K sets until their actor first appears. Decoded
+ // images stay shared across rooms, the title and the Cast viewer.
+ for(const name of textureNames)if(!atlasSlots.has(name))castImage(name)
  function textureAt(id){
    if(textures[id])return textures[id]
    const tex=textures[id]=gl.createTexture()
    const bind=()=>gl.bindTexture(gl.TEXTURE_2D,tex)
    bind()
-   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(id?[42,36,64,255]:[234,179,142,255]))
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(textureNames[id].endsWith('Normal')?[128,128,255,255]:
+     textureNames[id].endsWith('Roughness')?[255,168,0,255]:id?[42,36,64,255]:[234,179,142,255]))
    for(let q of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE)
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
    const im=castImage(textureNames[id])
-   const upload=()=>{if(!gone){bind();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)}}
+   const upload=()=>{
+     if(gone)return
+     bind();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)
+     if(atlasSlots.has(textureNames[id])){
+       gl.generateMipmap(gl.TEXTURE_2D)
+       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+     }
+   }
    if(im.complete&&im.naturalWidth)upload()
    else im.addEventListener('load',upload,{once:true})
    return tex
  }
+ function uploaded(mesh){
+   if(!buffers.has(mesh))buffers.set(mesh,uploadCastMesh(mesh,wide,upload))
+   return buffers.get(mesh)
+ }
  function draw(key,pose,shadow=true,direction={}){
-  const mesh=castMesh(key,direction?.coffee)
+  const mesh=castMesh(key),prop=direction?.coffee&&castMesh(key,true).prop
   const {outfit:look,girl,head}=mesh,faceSlot=faceSlots.get(head)
-  gl.uniform1f(extra,direction.extra||0);gl.uniform1i(outfit,look);gl.uniform1i(customFace,faceSlot?1:0)
+  gl.uniform1f(extra,direction.extra||0);gl.uniform1i(outfit,look);gl.uniform1i(customFace,mesh.normalMap?3:mesh.atlas?2:faceSlot?1:0)
   const now=performance.now()*.001+look*.753
   const blink=direction.blink??Math.max(0,1-Math.abs(now%(3.4+look*.063)-.09)/.09)
   const talk=typeof direction==='number'?direction:(direction?.talk||0)
   const speech=talk*(.45+.32*Math.sin(now*27)+.23*Math.sin(now*11))
-  const mouthY=lipCentres[look]||1.617
-  gl.uniform4f(expression,.92*blink,speech,look===14?now:girl||look===10?1.667:1.681,mouthY)
+  const mouthY=mesh.lipY||lipCentres[look]||1.617
+  gl.uniform4f(expression,.92*blink,speech,mesh.eyeY??(look===14?now:girl||look===10?1.667:1.681),mouthY)
   for(let i=0;i<8;i++){
    gl.activeTexture(gl.TEXTURE0+i)
-   gl.bindTexture(gl.TEXTURE_2D,textureAt(look===14&&i<3?igorSlot+i:faceSlot&&(i===1||i===2)?faceSlot+i-1:girl&&i<4?i+8:i))
+   const map=i===0?mesh.atlas:i===1?mesh.normalMap:i===2?mesh.roughnessMap:null
+   const slot=map?atlasSlots.get(map):look===14&&i<3?igorSlot+i:faceSlot&&(i===1||i===2)?faceSlot+i-1:girl&&i<4?i+8:i
+   gl.bindTexture(gl.TEXTURE_2D,textureAt(slot))
   }
-  let m=buffers.get(mesh)
-  if(!m){
-    const {vertices,indices}=mesh
-    m={v:gl.createBuffer(),i:gl.createBuffer(),n:indices.length}
-    gl.bindBuffer(gl.ARRAY_BUFFER,m.v);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW)
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW)
-    buffers.set(mesh,m)
-  }
-  gl.bindBuffer(gl.ARRAY_BUFFER,m.v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i)
-  for(let i=0;i<4;i++){gl.enableVertexAttribArray(slots[i]);gl.vertexAttribPointer(slots[i],i===3?1:3,gl.FLOAT,false,40,i*12)}
+  const batches=prop?[...uploaded(mesh),...uploaded(prop)]:uploaded(mesh)
   gl.uniformMatrix4fv(joints,false,pose)
+  for(const slot of slots)gl.enableVertexAttribArray(slot)
+  let current
   for(let i=direction.extra?3:shadow?1:2;i<=3;i++){
-    gl.uniform1i(pass,i);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)
+    gl.uniform1i(pass,i)
+    for(const m of batches){
+      if(current!==m){
+        gl.bindBuffer(gl.ARRAY_BUFFER,m.v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i)
+        for(let j=0;j<4;j++)gl.vertexAttribPointer(slots[j],j===3?1:3,gl.FLOAT,false,40,j*12)
+        current=m
+      }
+      gl.drawElements(gl.TRIANGLES,m.n,m.type,0)
+    }
   }
   gl.disableVertexAttribArray(slots[1]);gl.disableVertexAttribArray(slots[3]);gl.uniform1i(pass,0)
  }
- return {draw,dispose(){gone=true;for(const m of buffers.values()){gl.deleteBuffer(m.v);gl.deleteBuffer(m.i)}textures.forEach(t=>gl.deleteTexture(t))}}
+ return {draw,dispose(){gone=true;for(const batches of buffers.values())for(const m of batches){gl.deleteBuffer(m.v);gl.deleteBuffer(m.i)}textures.forEach(t=>gl.deleteTexture(t))}}
 }
 

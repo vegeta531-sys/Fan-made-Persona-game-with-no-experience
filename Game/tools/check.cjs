@@ -99,7 +99,7 @@ const models=path.join(__dirname,'../models')
 for(const name of fs.readdirSync(models).filter(n=>n.endsWith('.mesh'))){
  env.artBytes[name.slice(0,-5)+'Model']=['application/octet-stream',fs.readFileSync(path.join(models,name),'base64')]
 }
-const source=['js/data/names','table','days','story','outings','campusData','life','diary','printing','journey','dream','carriage','riders','character','projection','lunchSet','world','treacle','undercroft','london','interiors','club','castScenes','explore','combat','commute','almanac','crossing','bedside','campus','velvet','glass','timing','runner','radioWindow','inserts','core'].map(f=>read(f+'.js')).join('\n;\n')
+const source=['js/data/names','table','days','story','outings','campusData','life','diary','printing','journey','dream','carriage','riders','character','render','projection','lunchSet','world','treacle','undercroft','london','interiors','club','castScenes','explore','combat','commute','almanac','crossing','bedside','campus','velvet','glass','timing','runner','radioWindow','inserts','core'].map(f=>read(f+'.js')).join('\n;\n')
 const run=new Function(...Object.keys(env),'clock','assert',"'use strict';\n"+source+'\n;('+exercise.toString()+')()')
 run(...Object.values(env),clock,assert)
 
@@ -418,16 +418,77 @@ function exercise(){
   }
   console.log(battles+' extra battle runs with all ordered activity pairs.')
  }
+ const scans={
+  hero:['winterAgent',441408,779460],kit:['varsityKit',416186,746132],
+  rose:['silverScrubs',422210,754030],ivory:['ivorySentinel',489675,871004],
+  wren:['wrenRadio',485708,841318]
+ }
  for(const [index,key] of castKeys.entries()){
   const {vertices,indices,scale,outfit}=castMesh(key)
   assert(vertices.length>0&&vertices.length%10===0&&vertices.every(Number.isFinite),key+' vertices')
   assert(indices.length>0&&indices.length%3===0&&indices.every(i=>i<vertices.length/10),key+' indices')
   assert(scale>0&&outfit===index,key+' shape')
+  const atlas=scans[key]?.[0]||({ward:'johnny',mask:'johnny'})[key]
+  if(atlas){
+   assert.equal(castMesh(key).atlas,atlas)
+   if(scans[key]){
+    const mesh=castMesh(key)
+    assert.equal(mesh,castMesh(key,false,true))
+    const [nv,ni]=new Uint32Array(art[atlas+'Model'],0,2)
+    assert.equal(nv,scans[key][1]);assert.equal(ni,scans[key][2]*3)
+    if(key!=='wren'){
+     assert.equal(vertices.length,nv*10);assert.equal(indices.length,ni)
+     assert.equal(vertices.buffer,art[atlas+'Model'])
+    }
+    assert(indices instanceof Uint32Array&&indices.length>=ni&&vertices.length>=nv*10)
+    const raw=new Uint32Array(art[atlas+'Model'],8+nv*40,ni)
+    assert(raw.every((id,i)=>id===indices[i]))
+    assert.equal(mesh.normalMap,atlas+'Normal')
+    assert.equal(mesh.roughnessMap,atlas+'Roughness')
+    // Exercise both GPU index paths. Every triangle and attribute must
+    // survive local reindexing on WebGL 1 without the uint extension.
+    assert.equal(uploadCastMesh(mesh,true,(v,i)=>v===vertices&&i===indices)[0],true)
+    let cursor=0
+    const batches=uploadCastMesh(mesh,false,(v,ix)=>{
+      assert(ix instanceof Uint16Array&&ix.length%3===0&&v.length/10<=65535)
+      for(const local of ix){
+        const source=indices[cursor++]
+        for(let j=0;j<10;j++)if(v[10*local+j]!==vertices[10*source+j])assert.fail(key+' batch mismatch at '+cursor)
+      }
+    })
+    assert.equal(cursor,indices.length);assert(batches.length>1)
+    console.log(key+' full mesh verified in both WebGL paths ('+batches.length+' batches on 16-bit devices).')
+   }else assert(vertices.length/10<65536)
+   const bones=new Set()
+   for(let i=0;i<vertices.length;i+=10){
+     const j=vertices[i+9],id=j<16?j:Math.floor((j-16)/16)
+     assert(id>=0&&id<16&&Number.isInteger(id))
+     bones.add(id)
+     if(vertices[i+6]===-2)for(const uv of [vertices[i+7],vertices[i+8]])assert(uv>=-.001&&uv<=1.001)
+   }
+   if(key==='wren')assert.equal(bones.size,16)
+   for(const id of [0,1,2,3,4,5,6,7,8,9,10,11,12])assert(bones.has(id),key+' joint '+id)
+  }
   for(const seat of [0,1]){
    const pose=poseCast(key,-1,2.6,.15,2.3,1,2,0,0,{seat,turn:.2,nod:.1,gesture:.65,lean:.23})
    assert(pose.length===256&&pose.every(Number.isFinite),key+' pose')
   }
  }
+ for(const key of ['hero','kit']){
+  const mesh=castMesh(key,true)
+  assert.equal(mesh.atlas,scans[key][0])
+  assert.equal(mesh.vertices,castMesh(key).vertices)
+  assert(mesh.prop.indices.length>0&&mesh.prop.indices.every(i=>i*10<mesh.prop.vertices.length))
+  for(let i=9;i<mesh.prop.vertices.length;i+=10)assert.equal(mesh.prop.vertices[i],12)
+ }
+ assert.equal(castMesh('wolf').atlas,undefined)
+ assert.equal(castMesh('wolf').head,'kit')
+ assert.equal(castMesh('crowdWoman').atlas,undefined)
+ assert.equal(castMesh('crowdMan').atlas,undefined)
+ assert.equal(castMesh('crowdRadio').atlas,undefined)
+ assert.equal(castMesh('crowdKit').atlas,undefined)
+ assert.equal(castMesh(campusStudent(true)).atlas,undefined)
+ assert.equal(neighbours('campus').filter(a=>a.key==='ivory').length,1)
  console.log(castKeys.length+' meshes and articulated poses validated.')
  for(const kind of ['club','studio'])createWorld(document.createElement('canvas'),kind).dispose()
  for(let i=0;i<3;i++)fullRun(i)

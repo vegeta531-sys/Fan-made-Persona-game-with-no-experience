@@ -76,6 +76,7 @@ function room(zoom=true,film=null,skipped=false){
   {key:'wren',x:1.04,z:5.1,seat:1,angle:3.16},
   {key:'kit',x:2.08,z:5.1,seat:1,angle:3.45},
   {key:'rose',x:3.6,z:5.4,angle:3.77},
+  {key:'ivory',x:.445,z:6.12,angle:2.95},
   {key:'mina',x:1.34,z:6.43,angle:3.46},
   {key:'kofi',x:2.75,z:6.61,angle:3.83}
  ]
@@ -141,16 +142,16 @@ opening()
 function screening(){
  changeScreen('studio');setBg('')
  main.innerHTML=`<section class="castPreview"><div class="halo"></div><canvas id="world"></canvas><aside><small>IMPERIAL FILM SOCIETY &nbsp; / &nbsp; 2026</small><h2>Cast</h2><h3></h3><b></b><nav></nav></aside><div class="studioTools"><button id="pose">Run</button><button id="zoom">Close-up</button><button id="spin">Turn around</button><button id="exit">Back &nbsp; ↩</button></div><div class="turnHelp">‹ &nbsp; Drag to rotate &nbsp; ›</div></section>`
- const looks=[['hero','Doctor','South Kensington'],['mask','Doctor','Gaslight London'],['ward','Doctor','Night shift'],['kit','Kit Mercer','South Kensington'],['wolf','Kit Mercer','Gaslight London'],['wren','Wren','College radio'],['rose',names.rose,'The Royal London'],['mina','Mina','Notting Hill'],['alf','Alfie','Hammersmith'],['kofi',scriptNames.STATION,'Whitechapel'],['att','The Attendant','The theatre'],['vale','Professor Vale','Imperial'],['senior','Dr Anan','Bangkok'],['sister','Ward sister','Bangkok'],['igor','Igor','The Velvet Room']]
+ const looks=[['hero','Doctor','South Kensington'],['mask','Doctor','Gaslight London'],['ward','Doctor','Night shift'],['kit','Kit Mercer','South Kensington'],['wolf','Kit Mercer','Gaslight London'],['wren','Wren','College radio'],['rose',scriptNames.WGIRL,'The Royal London'],['mina','Mina','Notting Hill'],['ivory',scriptNames.EMPRESS,'Imperial College London'],['alf','Alfie','Hammersmith'],['kofi',scriptNames.STATION,'Whitechapel'],['att','The Attendant','The theatre'],['vale','Professor Vale','Imperial'],['senior','Dr Anan','Bangkok'],['sister','Ward sister','Bangkok'],['igor','Igor','The Velvet Room']]
  const canvas=$('#world'),world=createWorld(canvas,'studio'),list=$('.castPreview nav')
  let yaw=Math.PI+.144,frame,zoom=false,run=false,grip=null,selected=0,stop=false,last=0
- list.innerHTML=looks.map((a,i)=>button(`<i>${String(i+1).padStart(2,'0')}</i>${a[1]} <small>${['Campus','Fog','Ward','Campus','Fog','Radio','Ward','Carnival','Flat','Rail','Dream','Course','Senior','Ward','Host'][i]}</small>`)).join('')
+ list.innerHTML=looks.map((a,i)=>button(`<i>${String(i+1).padStart(2,'0')}</i>${a[1]} <small>${['Campus','Fog','Ward','Campus','Fog','Radio','Ward','Carnival','Campus','Flat','Rail','Dream','Course','Senior','Ward','Host'][i]}</small>`)).join('')
  const host=()=>looks[selected][0]==='igor'
  let seated=true
  function poseLabel(){$('#pose').textContent=host()?(seated?'Stand':'Sit'):(run?'Idle':'Run')}
  const nav=menu(list,0,i=>{
    selected=i;poseLabel();$('.castPreview h3').textContent=looks[i][1];$('.castPreview aside b').textContent=looks[i][2]
-   yaw=Math.PI+.144
+   yaw=Math.PI+(looks[i][0]==='wren'?-.239:.144)
  })
  list.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>nav.set(i))
  const back=()=>room(false)
@@ -167,9 +168,10 @@ function screening(){
   if(ms-last<(world.accelerated?16:66))return
   const t=ms*.001,key=looks[selected][0]
   yaw+=Math.min(60,ms-last)*.0028*(Number(keys.has('arrowleft'))-Number(keys.has('arrowright')));last=ms
-  const sitting=host()&&seated
+  const sitting=host()&&seated,hat=key==='mask'
   const cam=host()?{x:zoom?-.313:-.76,z:0,gap:zoom?1.33:2.74,y:(zoom?1.597:1.141)-(sitting?(zoom?.387:.146):0),pitch:zoom?.075:.084}:
-    {x:zoom?-.234:-.722,z:0,gap:zoom?.742:2.25,y:zoom?1.635*castMesh(key).scale:1.197,pitch:zoom?.075:.084}
+    {x:zoom?(hat?-.273:-.234):-.742,z:0,gap:zoom?(hat?.88:.742):2.34,
+     y:zoom?(hat?1.719:1.635*castMesh(key).scale):1.115,pitch:zoom?.075:.084}
   world.render({cam,actors:[{key,x:0,z:0,angle:yaw,phase:t*11,effort:host()?0:+run,seat:+sitting}]},t)
  }
  tick(100)

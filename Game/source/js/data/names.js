@@ -2,7 +2,7 @@
 // have a production name that the player is not supposed to know yet.
 const scriptNames=Object.freeze({
  MC:'Johnny',FLATMATE:'Alfie',SURGEON:'his brother',NAV:'Wren',DIRECTOR:'Professor Vale',
- FRIEND:'Kit Mercer',VICTIM:'Dani',WGIRL:'Rose Bell',STATION:'Station Worker',DETECTIVE:'Detective',
+ FRIEND:'Kit Mercer',VICTIM:'Dani',WGIRL:'Rose Bell',EMPRESS:'Rich Girl — Empress',STATION:'Station Worker',DETECTIVE:'Detective',
  FOX:'Treacle',ATTENDANT:'The Attendant',MC_PERSONA:'Jivaka',FRIEND_PERSONA:'Black Shuck',
  SHADOW_KIT:'The Hollow',GASLIGHT:'Gaslight London',GHOST_STATION:'Lantern Lane',
  SENIOR:'Dr Anan',SISTER:'Ward Sister',GRAYLE:'Mrs Grayle',MUM:'Mum',BEV:'Bev',

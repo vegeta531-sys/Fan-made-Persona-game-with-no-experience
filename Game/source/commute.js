@@ -3,7 +3,7 @@
 function campusStudent(left){
  const key=left?'studentOchre':'studentTeal'
  if(meshCache.has(key))return key
- const base=castMesh(left?'wren':'rose')
+ const base=castMesh(left?'crowdRadio':'crowdWoman')
  const v=Array.from(base.vertices),idx=[],{sin,cos,PI}=Math
  const mix=(a,b,u)=>a.map((z,i)=>z+(b[i]-z)*u)
  const rgb=hex=>[hex>>16,hex>>8&255,hex&255].map(n=>n/255)
@@ -129,10 +129,12 @@ function commuteView(canvas,wet,location){
  // so the umbrella follows both gait and breath instead of bobbing on its own.
  function umbrella(p,t,g,small){
    const {face,lathe,cylinder}=g
-   const {x,z,key,angle,phase,effort,canopy:s}=p
+   const {x,z,angle,phase,effort,canopy:s}=p
+   const key=p.extra&&crowdSkins[p.key]||p.key
    const a=poseCast(key,x,z,angle,phase,effort,t+x*.3,0,0,p)
    const b=s>0?192:160,mesh=castMesh(key)
-   const h=[0,1,2].map(i=>a[b+i+12]+a[b+i]*s*(mesh.girl?.266:.239)+a[b+4+i]*(mesh.girl?.853:.854))
+   const [gx,gy,gz]=mesh.grip||[mesh.atlas?.252:mesh.girl?.266:.239,mesh.girl?.853:.854,mesh.atlas?.04:0]
+   const h=[0,1,2].map(i=>a[b+i+12]+a[b+i]*s*gx+a[b+4+i]*gy+a[b+8+i]*gz)
    const [X,Y,Z]=h
    const U=x-s*.243+.020*sin(2*t+x),H=Y+1.021+(mesh.scale-.91)*.71+(key===pair[1]?.054:0)
    const V=z+(Z-z)*.31,r=small?.46:.556

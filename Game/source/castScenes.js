@@ -12,7 +12,7 @@ function neighbours(kind){
  const pass=(key,x,z,offset,len=17)=>here(key,x,z,0,{pace:1.27/len,offset,len,extra:1})
  const seat={seat:1,lean:.082}
  switch(kind){
-   case 'campus':return [here('kit',5.61,16.19,-1.96,{coffee:true}),pass('alf',2.26,1,.52),pass('wren',-2.6,2,1.26),here('kofi',-4.96,9.53,-1.25),here('vale',-2.2,21.,.6)]
+   case 'campus':return [here('ivory',1.39,5.7,-2.61,{turn:.09}),here('kit',5.61,16.19,-1.96,{coffee:true}),pass('alf',2.26,1,.52),pass('wren',-2.6,2,1.26),here('kofi',-4.96,9.53,-1.25),here('vale',-2.2,21.,.6)]
    case 'evening':return [here('kit',2.4,8.8,-2.64),here('wren',-2.46,18.84,2.4),pass('kofi',-2.14,1,1.78)]
    case 'hammersmith':return [here('alf',.6,21.25,-2.92),pass('kofi',2.3,3,.7),pass('sister',-2.37,4,1.6,14)]
    case 'carnival':return [here('mina',-2.43,15.56,2.61),pass('kofi',-2.18,1,.42,10),pass('wren',1.8,8,1.1,14),here('alf',2.64,10.49,1.6),here('sister',-2.97,4.94,-1.62),here('vale',2.04,19.15,-1.3),here('senior',1.02,19.42,2.1)]
