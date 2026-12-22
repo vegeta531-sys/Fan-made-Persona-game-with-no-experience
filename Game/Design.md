@@ -6,7 +6,7 @@ An exhausted young doctor accepts a place at Imperial. His new friend Kit has a 
 
 ## Playing
 
-Open **Persona-L.html** in a desktop browser with WebGL, AAC and H.264 playback. The film, character data, illustrations and nine soundtrack recordings are inside the file. Click **Sound on** during the opening if the browser starts it quietly. Use a landscape window for the 16∶9 frame.
+Open **Persona-L.html** in a desktop browser with WebGL, AAC and H.264 playback. The films, character data, illustrations, nine looping tracks and ending theme are inside the file. Click **Sound on** during the opening if the browser starts it quietly. Use a landscape window for the 16∶9 frame.
 
 **Chapter select** replays any of the 18 chapters without writing over the main checkpoint. **Continue** loads your main game in the same browser at the same address. Chapter replays use the last saved name and, for later chapters, the saved evening bonuses if available. A new game asks you to name the Doctor inside the dream.
 
@@ -31,6 +31,7 @@ Open **Persona-L.html** in a desktop browser with WebGL, AAC and H.264 playback.
 | The first supernatural sighting on the train | 12 · Last train | Walk to the dark window. Press Look closer or Enter. Kit speaks next and The reflection appears in the Casebook. |
 | The fall into Gaslight London | 13 · A broken door | Follow Kit to the maintenance door. The voiced fall plays as the floor gives way and returns to dialogue when the Doctor notices his outfit. |
 | The dungeon | 14 · Strike a match | Approach the Wisps. After the fight, follow Treacle into the side passages and read both clues. |
+| Ending slideshow | 18 · Street level | After Treacle’s last line, “To be continued…” appears on black for two seconds. The ending theme starts with the first of 43 illustrations. Each stays up for 1.2 seconds, for 51.6 seconds of music and pictures. Press Esc to skip to the results. |
 
 | Input | Action |
 |---|---|
@@ -195,6 +196,6 @@ python3 -m http.server 8156 --bind 127.0.0.1
 
 Open [the local game](http://127.0.0.1:8156/Persona-L.html). The build needs only Python 3 and the included assets. The original model archives are needed only to repeat the import process. To export the cast again on macOS, run **node tools/export.cjs**. The exporter uses the system image converter.
 
-**node tools/check.cjs** exercises story progression, callbacks, saves, route finding, the clock, battle commands, retry, the ending, diary, travel, the campus calendar, four blue-door round trips, error recovery and both sides of the dream using a simulated browser. **node tools/check-music.cjs** checks all nine recordings, stale decode callbacks, transport, looping, volume, pause and fade scheduling. Rendering and speaker output need a real browser. Browser checks covered the three table scenes, the call from Wren’s parents, the animated message and its transition to chat, the projector, the song titles and playback clocks, Igor’s portrait and the dream passages, the calendar, London travel, induction, the reflection, both fights, the braziers, the clock and the ending.
+**node tools/check.cjs** exercises story progression, callbacks, saves, route finding, the clock, battle commands, retry, the ending slideshow, diary, travel, the campus calendar, four blue-door round trips, error recovery and both sides of the dream using a simulated browser. **node tools/check-music.cjs** checks the looping tracks, ending theme, stale decode callbacks, transport, volume, pause and fade scheduling. Rendering and speaker output need a real browser. Browser checks covered the three table scenes, the call from Wren’s parents, the animated message and its transition to chat, the projector, the song titles and playback clocks, Igor’s portrait and the dream passages, the calendar, London travel, induction, the reflection, both fights, the braziers, the clock and the ending.
 
 The source archive contains the playable build inputs, including the finished London opening. It excludes the raw reference videos and the original modelling archives. This prototype uses user-supplied art, meshes and music. Check permissions before redistributing third-party material.

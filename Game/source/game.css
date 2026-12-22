@@ -45,6 +45,16 @@ p,h1,h2,h3{margin:0}
 .movie .music{left:2.4rem;right:auto}
 .movie button{opacity:.7}
 .skip:hover,.movie button:hover,.close:hover,#pauseBtn:hover{opacity:1;color:var(--ink);background:var(--amber)}
+.endingPlates{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#000}
+.continuation{position:absolute;inset:0;display:grid;place-items:center;color:white;font:italic 3.15rem/1.2 var(--serif);letter-spacing:.055em;animation:fade .4s ease-out both}
+.endingPlates img{width:100%;height:100%;object-fit:contain}
+.endingPlates:before{content:"";position:absolute;inset:-6%;z-index:-1;background:var(--plate) center/cover;filter:blur(2.1rem) brightness(.42)}
+/* Frame The Last Train just above Johnny's cuff, keeping the entire station width. */
+.endingPlates.lastTrain img{position:absolute;top:50%;transform:translateY(-50%);height:auto;aspect-ratio:1983/650;object-fit:cover;object-position:top}
+.endingPlates.lastTrain:before{background-position:top;background-size:auto 125%}
+.endingPlates+.skip{opacity:0;pointer-events:none}
+.endingPlates+.skip:is(:hover,:focus-visible),.endingPlates.reveal+.skip{opacity:1;pointer-events:auto}
+#game[data-screen=ending] :is(#storyFrame,#timing){display:none}
 .cinema,.projection{transform-origin:0 0;will-change:transform}
 .cinemaArt{position:absolute;inset:0}
 .projection{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3rem;overflow:hidden;color:#35132a}

@@ -2,6 +2,8 @@
 const $=selector=>document.querySelector(selector),clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 const main=$('#main'),popup=$('#popup'),hud=$('#hud'),control=$('#control'),game=$('#game'),back=$('#backdrop'),atmos=$('#atmos')
 const keys=new Set(),art={},slot='lamplight:game:7',optionsKey='lamplight:options'
+// The numeric prefixes are the edit order. Leave these compressed until the finale.
+const endingPlates=Object.keys(artBytes).filter(key=>key.startsWith('ed-')).sort()
 // Native decoding avoids making a second full-size string for each
 // skinned mesh. Bound temporary strings on browsers with only atob.
 function unpackAsset(raw){
@@ -19,7 +21,7 @@ function blobURL([type,raw]){
 }
 for(const key in artBytes){
  const [type,raw]=artBytes[key]
- if(type==='video/mp4')continue
+ if(type==='video/mp4'||key.startsWith('ed-'))continue
  art[key]=key.endsWith('Model')?unpackAsset(raw).buffer:blobURL(artBytes[key])
  delete artBytes[key]
 }
@@ -272,6 +274,11 @@ function displayScene(travel,arrived,jump){
  if(!route[state.i+1]&&o.k!=='end')throw Error('No next step')
  timingStep(o)
  if(state.velvet)return inVelvetRoom()
+ // Play on completing the story, never on reloading the completed checkpoint.
+ if(travel&&o.k==='end'&&endingPlates.length){
+   save()
+   return showEndingPlates(()=>play(false,true))
+ }
  if(!jump&&travel&&!prefs.motion&&dayPassage(o))return
  if(o.k==='film'&&!prefs.motion&&hasMovie('Gaslight')){
    save()
@@ -334,6 +341,7 @@ function displayScene(travel,arrived,jump){
  }else if(o.extraDay&&travel&&o.day!==route[state.i-1]?.day)shutter(o)
  sound.change(o.score)
  const upcoming=route[state.i+1]
+ if(upcoming?.k==='end'&&endingPlates.length)sound.warm('ending')
  if(upcoming?.storyBeat&&upcoming.score!==o.score)sound.warm(upcoming.score)
  if(o.k==='spark'||o.id===16&&o.k==='choice')sound.warm('awakening')
  if(o.s==='jivaka'||o.s==='shuck'||o.id===17&&o.k==='line')sound.warm('battle')
@@ -486,6 +494,67 @@ function clockGate(){
   else{sound.fx('error');$('#hintGate').textContent='Treacle  /  Eleven on the left. Seventeen on the right.'}
  })
  return menu($('.lock div'),0,move)
+}
+function showEndingPlates(done){
+ changeScreen('ending');setBg('')
+ $('#transition').className=''
+ sound.change('silence')
+ main.innerHTML='<section class="endingPlates" aria-label="Ending illustrations"><p class="continuation">To be continued…</p></section><button class="skip" hidden>Skip ending »</button>'
+ const stage=main.querySelector('.endingPlates'),skip=main.querySelector('.skip')
+ const titleDuration=2000,hold=1200
+ let frame,hideSkip,closed=false,shown=-1,hiddenAt=null,start=performance.now()+titleDuration
+ // Keep only the current picture and the next one in the decoding queue.
+ function prepare(key){
+   if(!art[key]){art[key]=blobURL(artBytes[key]);delete artBytes[key]}
+   const image=document.createElement('img')
+   image.alt=key.split('-').slice(4).join(' ')
+   image.src=art[key]
+   image.decode?.().catch(()=>{})
+   return image
+ }
+ let next=prepare(endingPlates[0])
+ function stop(){
+   closed=true;cancelAnimationFrame(frame);clearTimeout(hideSkip)
+   document.removeEventListener('visibilitychange',visibility)
+ }
+ function finish(){if(!closed){stop();done()}}
+ function visibility(){
+   const now=performance.now()
+   if(document.hidden&&hiddenAt===null)hiddenAt=now
+   else if(!document.hidden&&hiddenAt!==null){start+=now-hiddenAt;hiddenAt=null}
+ }
+ function tick(now){
+   if(closed)return
+   if(hiddenAt===null&&now>=start){
+     if(shown===-1){
+       start=now
+       skip.hidden=false
+       sound.change('ending')
+     }
+     const index=Math.floor((now-start)/hold)
+     if(index>=endingPlates.length)return finish()
+     if(index!==shown){
+       const image=index===shown+1?next:prepare(endingPlates[index])
+       stage.classList.toggle('lastTrain',endingPlates[index].endsWith('-The-Last-Train'))
+       stage.style.setProperty('--plate','url("'+image.src+'")')
+       stage.replaceChildren(image)
+       shown=index
+       const following=endingPlates[index+1]
+       next=following?prepare(following):null
+     }
+   }
+   frame=requestAnimationFrame(tick)
+ }
+ active={ride:true,action:finish,back:finish,stop}
+ stage.onpointermove=stage.onpointerdown=()=>{
+   if(shown===-1)return
+   stage.classList.add('reveal')
+   clearTimeout(hideSkip);hideSkip=setTimeout(()=>stage.classList.remove('reveal'),1700)
+ }
+ skip.onclick=finish
+ document.addEventListener('visibilitychange',visibility)
+ visibility()
+ frame=requestAnimationFrame(tick)
 }
 function ending(){
  setBg('paper');sound.change('dream');sound.fx('win')

@@ -9,7 +9,7 @@ const read=name=>fs.readFileSync(path.join(__dirname,'../source',name),'utf8')
 class Element {
  constructor(tag='body'){
   this.tagName=tag.toUpperCase()
-  this.children=[];this.style={};this.dataset={};this.hidden=false;this.className=''
+  this.children=[];this.style={setProperty(k,v){this[k]=v}};this.dataset={};this.hidden=false;this.className=''
   this.classList={
    add:k=>{if(!this.has(k))this.className+=' '+k},
    remove:k=>this.className=this.className.split(/\s+/).filter(v=>v!==k).join(' '),
@@ -61,7 +61,9 @@ class Element {
  focus(){}
  select(){}
  scrollIntoView(){}
- addEventListener(){}
+ addEventListener(name,fn){(this.events??=new Map()).set(fn,name)}
+ removeEventListener(name,fn){if(this.events?.get(fn)===name)this.events.delete(fn)}
+ fire(name){for(const [fn,event] of this.events||[])if(name===event)fn()}
  get parentElement(){return this.parent}
  getContext(type){return type==='2d'?paint:null}
 }
@@ -96,6 +98,12 @@ const flatCanvas=()=>{const c=new Element('canvas');c.getContext=type=>type==='2
 env.londonAtlas=canvas=>({render(){return Object.fromEntries(['home','park','imperial','east','market'].map(k=>[k,[60,50]]))},dispose(){}})
 document.createElement=tag=>tag==='canvas'?flatCanvas():new Element(tag)
 const models=path.join(__dirname,'../models')
+const artwork=path.join(__dirname,'../art')
+for(const name of fs.readdirSync(artwork).filter(n=>/^ed-.*\.webp$/.test(n))){
+ const picture=fs.readFileSync(path.join(artwork,name))
+ assert.equal(picture.toString('ascii',8,12),'WEBP')
+ env.artBytes[name.slice(0,-5)]=['image/webp',picture.toString('base64')]
+}
 for(const name of fs.readdirSync(models).filter(n=>n.endsWith('.mesh'))){
  env.artBytes[name.slice(0,-5)+'Model']=['application/octet-stream',fs.readFileSync(path.join(models,name),'base64')]
 }
@@ -370,12 +378,59 @@ function exercise(){
    clock.advance()
   }
   assert.equal(steps,route.length-1)
+  assert.equal(screen,'ending')
+  assert.equal(sound.track,'silence')
+  assert($('.continuation')&&$('.skip').hidden)
+  assert.equal(endingPlates.length,43)
+  assert(!liveSet&&!$('#pauseBtn')&&!game.has('inStory'))
+  const slide=()=>$('.endingPlates img')?.src
+  assert(!slide())
+  const finale=active
+  if(i===0){
+   const savedInterval=clock.interval
+   clock.interval=100
+   document.hidden=true;document.fire('visibilitychange')
+   for(let k=0;k<30;k++)clock.advance()
+   document.hidden=false;document.fire('visibilitychange')
+   for(let k=0;k<19;k++)clock.advance()
+   assert($('.continuation')&&!slide())
+   assert.equal(sound.track,'silence')
+   clock.advance()
+   assert(!$('.continuation')&&!$('.skip').hidden)
+   assert.equal(sound.track,'ending')
+   for(const [j,key] of endingPlates.entries()){
+    assert.equal(key.slice(3,5),String(j+1).padStart(2,'0'))
+    assert.equal(slide(),art[key])
+    assert.equal($('.endingPlates').has('lastTrain'),key==='ed-41-London-10-The-Last-Train')
+    if(j===10){
+     document.hidden=true;document.fire('visibilitychange')
+     for(let k=0;k<30;k++)clock.advance()
+     document.hidden=false;document.fire('visibilitychange')
+     assert.equal(slide(),art[key])
+    }
+    for(let k=0;k<11;k++)clock.advance()
+    assert.equal(slide(),art[key])
+    clock.advance()
+   }
+   clock.interval=savedInterval
+  }else if(i===1)finale.back()
+  else{
+   waitUntil(()=>!!slide(),'First ending illustration')
+   $('.skip').click()
+  }
+  assert.equal(screen,'story')
+  assert($('.end button')&&!slide())
+  const endCard=active
+  finale.action();clock.advance()
+  assert.equal(active,endCard)
+  assert.equal(sound.track,'dream')
   assert.equal(visits().length,route.filter(o=>o.k==='town').length)
   assert.deepEqual(new Set(state.notes),new Set(Object.keys(clues)))
   const save=localStorage.getItem(slot)
   fresh(8,true);arrive()
   assert.equal(localStorage.getItem(slot),save,'Replay changed the main save')
   loadGame();assert.equal(current().k,'end')
+  assert($('.end button')&&!slide(),'Continue should go straight to the completed checkpoint')
   console.log('Completed all '+route.length+' steps at '+interval+' ms per frame with '+state.activities.join(' and ')+'.')
  }
  // Reposition the player at branch entrances, both sides of each barrier and dead ends.
@@ -492,6 +547,17 @@ function exercise(){
  console.log(castKeys.length+' meshes and articulated poses validated.')
  for(const kind of ['club','studio'])createWorld(document.createElement('canvas'),kind).dispose()
  for(let i=0;i<3;i++)fullRun(i)
+ const completed=localStorage.getItem(slot)
+ fresh(18,true)
+ for(let j=0;j<5;j++)active.action()
+ assert.equal(screen,'ending')
+ assert($('.continuation')&&!$('.endingPlates img'))
+ waitUntil(()=>!!$('.endingPlates img'),'Chapter 18 ending illustration')
+ assert.equal($('.endingPlates img').src,art[endingPlates[0]])
+ active.action()
+ assert($('.end button'))
+ assert.equal(localStorage.getItem(slot),completed)
+ console.log('Ending passed with the 2 s title, 43 CGs at 1200 ms each, The Last Train crop, hidden tab, skip, Continue and chapter replay.')
  assert.equal(passages,6);assert.equal(portraitCount,12)
  for(const entry of [true,false]){
    fresh(3,true)

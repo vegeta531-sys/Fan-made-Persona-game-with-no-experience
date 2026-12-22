@@ -1,4 +1,4 @@
-// Original synthesised score and effects, plus the nine supplied recordings. Scheduling uses the audio clock so it never depends on the frame rate.
+// Original synthesised score and effects, looping music and the one-shot ending theme.
 const sound=(()=>{
  let a,master,bus,noise,style='silence',step=0,when=0,muted=false,held=false
  // Markers in seconds, measured against the supplied stereo recordings.
@@ -11,7 +11,8 @@ const sound=(()=>{
    libraryMystery:{asset:'LibraryMystery',title:'Library Mystery Section',level:.64,loop:[.61,144.22],intro:.61},
    midnight:{asset:'Midnight',title:'Midnight, the Stars and You',level:.47,loop:[.36,202.9],intro:.36},
    awakening:{asset:'Awakening',title:'Awakening',level:.32,loop:[.49,87.84],intro:.49,attack:.095},
-   battle:{asset:'TakeOver',title:'Take Over',level:.58,loop:[.018,225.1],intro:.018,attack:.105}
+   battle:{asset:'TakeOver',title:'Take Over',level:.58,loop:[.018,225.1],intro:.018,attack:.105},
+   ending:{asset:'Ending',title:'Ending theme',level:.52,attack:.15}
  }
  let song=null,rideBus=null,quietUntil=0,standby=null,stationTime=0,cueStart=0
  const wrap=(t,track)=>t<track.loopEnd?t:track.loopStart+(t-track.loopEnd)%(track.loopEnd-track.loopStart)
@@ -33,8 +34,10 @@ const sound=(()=>{
      if(cues[style]!==cue||song)return
      const track=a.createBufferSource(),mix=a.createGain(),start=Math.max(cueStart,a.currentTime+.015)
      const offset=cue===cues.midnight&&stationTime?stationTime:cue.intro||0
-     track.buffer=buffer;track.loop=true
-     track.loopStart=cue.loop[0];track.loopEnd=Math.min(cue.loop[1],buffer.duration)
+     track.buffer=buffer;track.loop=!!cue.loop
+     if(cue.loop){
+       track.loopStart=cue.loop[0];track.loopEnd=Math.min(cue.loop[1],buffer.duration)
+     }
      track.connect(mix);mix.connect(bus)
      mix.gain.setValueAtTime(0,start)
      mix.gain.linearRampToValueAtTime(cue.level,Math.max(start+(cue.attack||.67),quietUntil+.45))
@@ -55,7 +58,8 @@ const sound=(()=>{
    if(cue.failed)return cue.title+' unavailable'
    if(!song)return 'Loading '+cue.title+'…'
    const {start,track,offset}=song
-   const secs=Math.floor(wrap(Math.max(0,a.currentTime-start)+offset,track))
+   const position=Math.max(0,a.currentTime-start)+offset
+   const secs=Math.floor(track.loop?wrap(position,track):position)
    return '♪  '+cue.title+'   ·   '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')
  }
  // The train sound has its own short-lived bus. Keep the same song running on trips within a time period.
@@ -97,7 +101,7 @@ const sound=(()=>{
    // Leave a breath between everyday music and a revelation. Scheduling
    // against the audio clock makes pause, fast-forward and stale loads safe.
    const reveal=next==='libraryMystery'||next==='hyouka'
-   const fade=reveal?.14:(next==='awakening'||next==='battle'||style==='battle') ? .21 : 1.25
+   const fade=reveal||next==='ending'||style==='ending' ? .14 : (next==='awakening'||next==='battle'||style==='battle') ? .21 : 1.25
    style=next;step=0
    if(!a)return
    const now=a.currentTime
